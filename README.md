@@ -26,6 +26,12 @@ O cadastro público está desabilitado no ambiente local. As tabelas do Hub são
 - A migração do Hub atua apenas nas tabelas `hub_*`. Mantenha os objetos e as configurações do Alva ao operar o Hub.
 - Desativar o vínculo no Hub retira o acesso ao Hub. A conta compartilhada continua sujeita às regras do Alva.
 
+## Primeiro acesso
+
+Crie as contas autorizadas pelo painel Authentication do Supabase ou pela API administrativa oficial. Configure uma senha temporária exclusiva para cada pessoa e entregue-a por um canal privado. Vincule o UUID de cada conta à organização e ao papel autorizado em `hub_memberships`. Evite colocar senhas em commits ou mensagens do projeto.
+
+No primeiro login, a pessoa pode definir uma nova senha ou seguir para o painel. O histórico do aviso fica em `hub_contact_preferences.first_access_seen_at` e não é usado para conceder permissões. Depois, a tela de troca fica em **Meu perfil → Alterar senha**. Como a autenticação é compartilhada, a nova senha vale também para o Alva se a mesma conta for usada lá.
+
 ## Meu perfil
 
 Cada integrante com vínculo ativo pode salvar ou remover seus endereços de recuperação e notificações em `/perfil`. Eles ficam em `hub_contact_preferences` e só são acessíveis pelo respectivo usuário. Alterar esses endereços não altera o e-mail de login. Recuperação pelo endereço alternativo e notificações por e-mail dependem de verificação de titularidade e configuração de envio.

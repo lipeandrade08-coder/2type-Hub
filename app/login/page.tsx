@@ -4,6 +4,7 @@ import { signIn } from "./actions";
 const messages: Record<string, string> = {
   dados: "Confira o e-mail e a senha.",
   acesso: "Não foi possível entrar. Confira suas credenciais e tente novamente.",
+  sessao: "Entre novamente com sua senha atual para poder alterá-la.",
   equipe: "Sua conta não tem acesso ativo ao Hub.",
 };
 

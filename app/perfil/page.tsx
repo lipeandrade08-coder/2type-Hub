@@ -14,6 +14,7 @@ export default async function Profile() {
       <nav className="filters" aria-label="Navegação do Hub">
         <Link href="/dashboard">Painel</Link>
         <Link href="/perfil" aria-current="page">Meu perfil</Link>
+        <Link href="/primeiro-acesso">Alterar senha</Link>
       </nav>
       <h1 id="profile-title">Meu perfil</h1>
       <p>{membership.display_name}</p>
