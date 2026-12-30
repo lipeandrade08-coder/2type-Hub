@@ -9,12 +9,13 @@ import type { DirectoryMember } from "../../../../lib/hub/reports";
 import { taskResourceUrl } from "../../../../lib/hub/task-card";
 import { isTaskId, taskDate, toTaskDateInput } from "../../../../lib/hub/tasks";
 import { Workspace } from "../../../components/workspace";
+import { TaskManagement } from "../../../tarefas/task-forms";
 import { CaptureForm } from "../form";
 
 export default async function CaptureDetails({ params, searchParams }: {
-  params: Promise<{ id: string }>; searchParams: Promise<{ salvo?: string }>;
+  params: Promise<{ id: string }>; searchParams: Promise<{ salvo?: string; status?: string }>;
 }) {
-  const [{ id }, { salvo }, { supabase, membership }] = await Promise.all([params, searchParams, requireHubMembership()]);
+  const [{ id }, { salvo, status }, { supabase, membership }] = await Promise.all([params, searchParams, requireHubMembership()]);
   if (!isTaskId(id)) notFound();
   const owner = membership.role === "owner";
   const [result, clients, people] = await Promise.all([
@@ -36,6 +37,7 @@ export default async function CaptureDetails({ params, searchParams }: {
         <CalendarPlus size={19} aria-hidden="true" /> Adicionar à minha agenda
       </a>}
     </header>
+    {status === "cancel" && <p className="notice" role="status">Captação cancelada.</p>}
     {salvo && <p className="notice" role="status">Captação salva.</p>}
     <section className="demand-panel task-content capture-summary">
       <h2>Horário e local</h2>
@@ -53,5 +55,6 @@ export default async function CaptureDetails({ params, searchParams }: {
           initial={{ title: capture.task.title, brief: capture.task.brief, client: capture.client_id, assignee: capture.task.assignee_id, sector: capture.task.work_department_id ?? "",
             location: capture.location, meeting: capture.meeting_url ?? "", start: toTaskDateInput(capture.starts_at), end: toTaskDateInput(capture.ends_at) }} />}
     </section>}
+    {owner && <TaskManagement id={id} version={capture.task.version} canCancel={capture.task.state === "open"} view="capture" />}
   </Workspace>;
 }

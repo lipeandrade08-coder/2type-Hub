@@ -7,7 +7,7 @@ import { Workspace } from "../../../../components/workspace";
 import { GenerateMonth, RuleForm, type Rule } from "../../../plan-forms";
 
 export const dynamic = "force-dynamic";
-type Slot = { rule_id: string; local_day: string; title: string; format: MarketingFormat; publish_at: string; assignee_name: string; outcome: "existing" | "planned" | "inactive" };
+type Slot = { rule_id: string; local_day: string; title: string; format: MarketingFormat; publish_at: string; assignee_name: string; outcome: "existing" | "planned" | "inactive" | "deleted" };
 
 export default async function Plan({ params, searchParams }: {
   params: Promise<{ id: string }>; searchParams: Promise<{ mes?: string; salvo?: string; geradas?: string }>;
@@ -52,7 +52,7 @@ export default async function Plan({ params, searchParams }: {
           <ul className="tasks">{slots.map((slot) => <li className="task" key={`${slot.rule_id}-${slot.local_day}`}>
             <div><strong>{slot.title}</strong><p>{marketingFormats[slot.format]} · {slot.assignee_name}</p></div>
             <div><time dateTime={slot.publish_at}>{taskDate.format(new Date(slot.publish_at))}</time>
-              <p>{slot.outcome === "existing" ? "Já na agenda" : slot.outcome === "inactive" ? "Responsável inativo" : "A gerar"}</p></div>
+              <p>{slot.outcome === "existing" ? "Já na agenda" : slot.outcome === "deleted" ? "Excluída pela gestão" : slot.outcome === "inactive" ? "Responsável inativo" : "A gerar"}</p></div>
           </li>)}</ul>
           <GenerateMonth client={id} month={month.selected} planned={planned} />
         </>}

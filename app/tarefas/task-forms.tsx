@@ -5,7 +5,7 @@ import type { DirectoryMember } from "../../lib/hub/reports";
 import { maxTaskResources } from "../../lib/hub/task-card";
 import type { TaskFields } from "../../lib/hub/tasks";
 import { SubmitButton } from "../components/submit-button";
-import { saveTask, transitionTask } from "./actions";
+import { manageTask, saveTask, transitionTask, type TaskManagementView } from "./actions";
 
 export function TaskForm({ id, version, initial, assignees }: {
   id: string; version: number | null; initial: TaskFields; assignees: DirectoryMember[];
@@ -70,14 +70,43 @@ export function TaskForm({ id, version, initial, assignees }: {
 }
 
 export function TaskAction({ id, version, kind, label, className }: {
-  id: string; version: number; kind: "remind" | "complete" | "cancel" | "start"; label: string; className?: string;
+  id: string; version: number; kind: "remind" | "complete" | "start"; label: string; className?: string;
 }) {
   const [result, action] = useActionState(transitionTask.bind(null, id, version, kind), { error: "" });
   return (
     <form className="task-action" action={action}>
-      {kind === "cancel" && <label>Motivo do cancelamento<input name="reason" required maxLength={500} /></label>}
       <SubmitButton pendingLabel="Aguarde…" className={className}>{label}</SubmitButton>
       {result.error && <p className="notice" role="alert">{result.error}</p>}
     </form>
   );
+}
+
+function ManagementForm({ id, version, kind, view }: {
+  id: string; version: number; kind: "cancel" | "delete"; view: TaskManagementView;
+}) {
+  const [result, action] = useActionState(manageTask.bind(null, id, version, kind, view), { error: "" });
+  const deleting = kind === "delete";
+  return <details className="task-management-option">
+    <summary>{deleting ? "Excluir demanda" : "Cancelar demanda"}</summary>
+    <form className="task-form" action={action}>
+      <p>{deleting ? "A demanda sai do painel, da agenda e dos relatórios. A exclusão fica registrada no histórico da gestão." :
+        "A demanda passa para Canceladas no histórico, e o responsável recebe um aviso no Hub."}</p>
+      <label>{deleting ? "Motivo da exclusão" : "Motivo do cancelamento"}<textarea name="reason" rows={2} required maxLength={500} /></label>
+      {deleting && <label className="check-row"><input type="checkbox" name="confirm" value="yes" required /> Confirmo a exclusão desta demanda</label>}
+      <SubmitButton pendingLabel="Aguarde…" className={deleting ? "danger-button" : "quiet"}>
+        {deleting ? "Confirmar exclusão" : "Confirmar cancelamento"}
+      </SubmitButton>
+      {result.error && <p className="notice" role="alert">{result.error}</p>}
+    </form>
+  </details>;
+}
+
+export function TaskManagement({ id, version, canCancel, view = "task" }: {
+  id: string; version: number; canCancel: boolean; view?: TaskManagementView;
+}) {
+  return <section className="demand-panel task-content task-management">
+    <h2>Gerenciar demanda</h2>
+    {canCancel && <ManagementForm id={id} version={version} kind="cancel" view={view} />}
+    <ManagementForm id={id} version={version} kind="delete" view={view} />
+  </section>;
 }

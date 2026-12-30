@@ -6,7 +6,7 @@ import type { TaskCardDetails, TaskResource } from "../../../lib/hub/task-card";
 import { isTaskId, taskDate, toTaskDateInput } from "../../../lib/hub/tasks";
 import { ResourceLinks } from "../../components/demand-card";
 import { Workspace } from "../../components/workspace";
-import { TaskAction, TaskForm } from "../task-forms";
+import { TaskAction, TaskForm, TaskManagement } from "../task-forms";
 
 export const dynamic = "force-dynamic";
 
@@ -38,7 +38,7 @@ export default async function TaskDetail({ params, searchParams }: {
     owner ? supabase.rpc("hub_team_sectors", { p_org: membership.organization_id }) : null,
     owner ? supabase.from("hub_task_events").select("id,actor_id,action,reason,created_at")
       .eq("task_id", id).eq("organization_id", membership.organization_id).order("created_at", { ascending: false }).limit(25) : null,
-    supabase.from("hub_marketing_posts").select("publish_at").eq("task_id", id)
+    supabase.from("hub_marketing_posts").select("publish_at,published_at").eq("task_id", id)
       .eq("organization_id", membership.organization_id).maybeSingle(),
     supabase.from("hub_captures").select("starts_at").eq("task_id", id)
       .eq("organization_id", membership.organization_id).maybeSingle(),
@@ -80,11 +80,9 @@ export default async function TaskDetail({ params, searchParams }: {
           {canStart && <TaskAction id={id} version={task.version} kind="start" label="Iniciar tarefa" />}
           {canComplete && <TaskAction id={id} version={task.version} kind="complete" label="Marcar como concluída" className="quiet" />}
           {owner && open && <TaskAction id={id} version={task.version} kind="remind" label="Avisar responsável" className="quiet" />}
-          {owner && open && <details className="task-cancel"><summary>Cancelar tarefa</summary>
-            <TaskAction id={id} version={task.version} kind="cancel" label="Confirmar cancelamento" className="quiet" />
-          </details>}
         </div>}
       </div>
+      {owner && <TaskManagement id={id} version={task.version} canCancel={open || Boolean(task.state === "done" && marketing.data && !marketing.data.published_at)} />}
       {owner && <section className="demand-panel task-content task-history">
         <h2>Histórico</h2>
         {history?.error ? <p role="alert">Não foi possível carregar o histórico.</p> : !history?.data?.length ? <p>Nenhuma atividade registrada.</p> :

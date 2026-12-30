@@ -322,9 +322,6 @@ input:disabled { opacity: 0.6; }
 .task-brief { margin-top: 0.45rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .task-operations { display: flex; gap: 0.75rem; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 1rem; }
 .task-action { display: grid; gap: 0.6rem; }
-.task-cancel { flex-basis: 100%; }
-.task-cancel summary { width: fit-content; cursor: pointer; color: #ffc2ce; font-weight: 650; }
-.task-cancel .task-action { max-width: 520px; margin-top: 0.7rem; }
 .task-history { margin-top: 1rem; }
 .task-history .task { padding-inline: 0; }
 .task-history > p { margin-top: 0.5rem; }
@@ -510,3 +507,9 @@ input:disabled { opacity: 0.6; }
 .capture-summary a { display: inline-flex; gap: 0.4rem; align-items: center; justify-self: start; color: var(--cyan); }
 .capture-agenda { margin-bottom: 1rem; }
 .capture-agenda .demand-panel-header { flex-wrap: wrap; gap: 0.5rem; }
+
+.task-management { display: grid; gap: 0.65rem; margin-top: 1rem; }
+.task-management-option { border: 1px solid var(--border); border-radius: 10px; padding: 0.7rem 0.85rem; }
+.task-management-option summary { color: #ffc2ce; font-weight: 700; cursor: pointer; }
+.task-management-option form { margin-top: 0.7rem; }
+.danger-button { background: #701c37; border-color: #ac4a68; }

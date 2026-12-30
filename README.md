@@ -28,7 +28,7 @@ O cadastro público está desabilitado no ambiente local. As tabelas do Hub são
 
 ## Gestão de tarefas
 
-Donos podem criar, atribuir, editar, avisar e cancelar pelo painel. A mudança de responsável ou de prazo pede justificativa e entra no histórico. Colaboradores veem as tarefas atribuídas a eles e podem concluir tarefas de produção. Atribuições, alterações, cancelamentos e lembretes aparecem nas notificações do Hub. O fluxo atual não envia push nem e-mail.
+Donos, que administram o Hub, podem criar, atribuir, editar, avisar, cancelar ou excluir demandas. O cancelamento exige motivo, avisa o responsável e mantém a demanda no histórico. A exclusão exige motivo e confirmação, retira a demanda das listas, da agenda e dos relatórios e registra autor, data e motivo em **Histórico → Excluídas**. A mudança de responsável ou de prazo pede justificativa e entra no histórico. Colaboradores veem as tarefas atribuídas a eles e podem concluir tarefas de produção. Atribuições, alterações, cancelamentos e lembretes aparecem nas notificações do Hub. O fluxo atual não envia push nem e-mail.
 
 ## Uso no celular
 

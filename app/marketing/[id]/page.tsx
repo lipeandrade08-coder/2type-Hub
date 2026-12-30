@@ -4,14 +4,15 @@ import { requireHubMembership } from "../../../lib/hub/membership";
 import { isTaskId, taskDate, toTaskDateInput } from "../../../lib/hub/tasks";
 import { marketingFormats, type MarketingClient, type MarketingFormat } from "../../../lib/hub/marketing";
 import { Workspace } from "../../components/workspace";
+import { TaskManagement } from "../../tarefas/task-forms";
 import { PostForm, PublishForm } from "../forms";
 
 export const dynamic = "force-dynamic";
 type PostDetail = {
   client_id: string; format: MarketingFormat; publish_at: string; published_at: string | null; version: number;
-  hub_tasks: { title: string; state: string; due_at: string }; hub_marketing_clients: { name: string };
+  hub_tasks: { title: string; state: string; due_at: string; version: number }; hub_marketing_clients: { name: string };
 };
-const saved: Record<string, string> = { agendado: "Conteúdo agendado e produção atribuída.", atualizado: "Agendamento atualizado.", publicado: "Publicação registrada." };
+const saved: Record<string, string> = { agendado: "Conteúdo agendado e produção atribuída.", atualizado: "Agendamento atualizado.", publicado: "Publicação registrada.", cancel: "Demanda cancelada." };
 
 export default async function MarketingPost({ params, searchParams }: {
   params: Promise<{ id: string }>;
@@ -22,7 +23,7 @@ export default async function MarketingPost({ params, searchParams }: {
   const owner = membership.role === "owner";
   const [result, clients] = await Promise.all([
     supabase.from("hub_marketing_posts")
-      .select("client_id,format,publish_at,published_at,version,hub_tasks!inner(title,state,due_at),hub_marketing_clients!inner(name)")
+      .select("client_id,format,publish_at,published_at,version,hub_tasks!inner(title,state,due_at,version),hub_marketing_clients!inner(name)")
       .eq("organization_id", membership.organization_id).eq("task_id", id).maybeSingle().returns<PostDetail>(),
     owner ? supabase.from("hub_marketing_clients").select("id,name,plan").eq("organization_id", membership.organization_id).order("name").returns<MarketingClient[]>() : null,
   ]);
@@ -56,6 +57,7 @@ export default async function MarketingPost({ params, searchParams }: {
           {post.hub_tasks.state === "done" && <PublishForm id={id} version={post.version} />}
         </div>}
       </div>
+      {owner && <TaskManagement id={id} version={post.hub_tasks.version} canCancel={canEdit} view="post" />}
     </Workspace>
   );
 }

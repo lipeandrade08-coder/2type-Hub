@@ -26,6 +26,9 @@ function refreshTask(taskId: string) {
   revalidatePath("/relatorios");
   revalidatePath("/marketing");
   revalidatePath(`/marketing/${taskId}`);
+  revalidatePath(`/marketing/captacoes/${taskId}`);
+  revalidatePath("/marketing/clientes/[id]", "page");
+  revalidatePath("/marketing/clientes/[id]/plano", "page");
   revalidatePath(`/tarefas/${taskId}`);
 }
 
@@ -78,25 +81,45 @@ export async function saveTask(
 export async function transitionTask(
   taskId: string,
   version: number,
-  action: "remind" | "complete" | "cancel" | "start",
-  _previous: { error: string },
-  values: FormData,
+  action: "remind" | "complete" | "start",
 ) {
   const { supabase, membership } = await requireHubMembership();
   if (!isTaskId(taskId)) notFound();
-  if (!["remind", "complete", "cancel", "start"].includes(action) ||
-      (membership.role !== "owner" && action !== "complete" && action !== "start")) return { error: "Você não tem acesso a essa ação." };
-  const reason = values.get("reason");
-  if (action === "cancel" && (typeof reason !== "string" || !reason.trim() || reason.length > 500)) {
-    return { error: "Informe um motivo de até 500 caracteres para cancelar." };
-  }
+  if (!["remind", "complete", "start"].includes(action) ||
+      (membership.role !== "owner" && action === "remind")) return { error: "Você não tem acesso a essa ação." };
   const { error } = action === "start" ?
     await supabase.rpc("hub_start_task", { p_org: membership.organization_id, p_task: taskId, p_version: version }) :
     await supabase.rpc("hub_change_task", {
-      p_org: membership.organization_id, p_action: action, p_task: taskId, p_version: version,
-      p_reason: action === "cancel" ? reason : null,
+      p_org: membership.organization_id, p_task: taskId, p_action: action, p_version: version,
     });
   if (error) return { error: taskError(error) };
   refreshTask(taskId);
   redirect(`/tarefas/${taskId}?status=${action}`);
+}
+
+export type TaskManagementView = "task" | "post" | "capture";
+
+export async function manageTask(
+  taskId: string,
+  version: number,
+  action: "cancel" | "delete",
+  view: TaskManagementView,
+  _previous: { error: string },
+  values: FormData,
+) {
+  const { supabase, membership } = await requireHubOwner();
+  if (!isTaskId(taskId)) notFound();
+  if (action !== "cancel" && action !== "delete") return { error: "Ação inválida." };
+  const reason = values.get("reason");
+  if (typeof reason !== "string" || !reason.trim() || reason.length > 500) return { error: "Informe um motivo de até 500 caracteres." };
+  if (action === "delete" && values.get("confirm") !== "yes") return { error: "Confirme a exclusão para continuar." };
+  const params = { p_org: membership.organization_id, p_task: taskId, p_version: version, p_reason: reason };
+  const { error } = action === "delete" ? await supabase.rpc("hub_delete_task", params) :
+    await supabase.rpc("hub_change_task", { ...params, p_action: "cancel" });
+  if (error) return { error: taskError(error) };
+  refreshTask(taskId);
+  if (action === "delete") redirect("/historico?estado=excluidas&status=excluida");
+  const detail = view === "post" ? `/marketing/${taskId}` :
+    view === "capture" ? `/marketing/captacoes/${taskId}` : `/tarefas/${taskId}`;
+  redirect(`${detail}?status=cancel`);
 }
