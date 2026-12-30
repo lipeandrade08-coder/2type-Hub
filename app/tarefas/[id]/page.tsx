@@ -27,12 +27,14 @@ export default async function TaskDetail({ params, searchParams }: {
   ]);
   if (!isTaskId(id)) notFound();
   const owner = membership.role === "owner";
-  const [taskResult, roster, history] = await Promise.all([
+  const [taskResult, roster, history, marketing] = await Promise.all([
     supabase.from("hub_tasks").select("id,title,brief,assignee_id,due_at,state,stage,version")
       .eq("organization_id", membership.organization_id).eq("id", id).maybeSingle(),
     owner ? supabase.rpc("hub_active_assignees", { p_org: membership.organization_id }) : null,
     owner ? supabase.from("hub_task_events").select("id,actor_id,action,reason,created_at")
       .eq("task_id", id).eq("organization_id", membership.organization_id).order("created_at", { ascending: false }).limit(25) : null,
+    supabase.from("hub_marketing_posts").select("publish_at").eq("task_id", id)
+      .eq("organization_id", membership.organization_id).maybeSingle(),
   ]);
   if (taskResult.error) throw new Error("Não foi possível carregar a tarefa.");
   const task = taskResult.data;
@@ -49,6 +51,10 @@ export default async function TaskDetail({ params, searchParams }: {
         <div><h1>{task.title}</h1><p>{stateLabels[task.state]} · Prazo {taskDate.format(new Date(task.due_at))}
           {owner && names.has(task.assignee_id) ? ` · ${names.get(task.assignee_id)}` : ""}</p></div>
       </header>
+      {marketing.data && <p className="notice">
+        <Link className="task-open" href={`/marketing/${id}`}>Ver na agenda de Marketing</Link>
+        { ` · Publicação agendada para ${taskDate.format(new Date(marketing.data.publish_at))}` }
+      </p>}
       {status && Object.hasOwn(success, status) && <p role="status" className="notice">{success[status]}</p>}
       <div className="demand-panel task-content">
         {owner && open ?

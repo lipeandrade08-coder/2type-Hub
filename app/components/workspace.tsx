@@ -1,11 +1,11 @@
-import { Bell, LayoutGrid, LogOut, UserRound } from "lucide-react";
+import { Bell, CalendarDays, History, LayoutGrid, LogOut, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { signOut } from "../login/actions";
 import { WorkspaceLink } from "./workspace-link";
 import { SubmitButton } from "./submit-button";
 
 export function Workspace({ page, name, owner, unread = 0, children }: {
-  page: "dashboard" | "profile" | "notices";
+  page: "dashboard" | "profile" | "notices" | "history" | "marketing";
   unread?: number;
   name: string;
   owner: boolean;
@@ -20,6 +20,12 @@ export function Workspace({ page, name, owner, unread = 0, children }: {
           {page === "dashboard" ?
             <span className="workspace-link active" aria-current="page"><LayoutGrid size={18} aria-hidden="true" /> Painel</span> :
             <WorkspaceLink href="/dashboard" prefetch><LayoutGrid size={18} aria-hidden="true" /> Painel</WorkspaceLink>}
+          {page === "history" ?
+            <span className="workspace-link active" aria-current="page"><History size={18} aria-hidden="true" /> Histórico</span> :
+            <WorkspaceLink href="/historico"><History size={18} aria-hidden="true" /> Histórico</WorkspaceLink>}
+          {page === "marketing" ?
+            <span className="workspace-link active" aria-current="page"><CalendarDays size={18} aria-hidden="true" /> Marketing</span> :
+            <WorkspaceLink href="/marketing"><CalendarDays size={18} aria-hidden="true" /> Marketing</WorkspaceLink>}
           {page === "notices" ?
             <span className="workspace-link active" aria-current="page"><Bell size={18} aria-hidden="true" /> Notificações</span> :
             <WorkspaceLink href="/notificacoes"><Bell size={18} aria-hidden="true" /> Notificações

@@ -10,6 +10,7 @@ function taskError(error: { code: string; message: string }) {
   if (error.code === "42501" || error.code === "P0002") return "Você não tem acesso a essa ação.";
   if (error.message === "hub_recent_reminder") return "Um lembrete já foi enviado no último minuto.";
   if (error.message === "hub_assignee") return "Escolha um responsável ativo da equipe.";
+  if (error.message === "hub_production_after_publish") return "O prazo de produção precisa ser anterior ou igual à publicação agendada.";
   if (error.message === "hub_edit_reason") return "Informe o motivo para mudar o responsável ou o prazo.";
   if (error.message === "hub_reason") return "Informe o motivo do cancelamento.";
   return "Não foi possível atualizar a tarefa. Confira os dados e tente novamente.";
@@ -18,6 +19,9 @@ function taskError(error: { code: string; message: string }) {
 function refreshTask(taskId: string) {
   revalidatePath("/dashboard");
   revalidatePath("/notificacoes");
+  revalidatePath("/historico");
+  revalidatePath("/marketing");
+  revalidatePath(`/marketing/${taskId}`);
   revalidatePath(`/tarefas/${taskId}`);
 }
 

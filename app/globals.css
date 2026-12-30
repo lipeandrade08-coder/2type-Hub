@@ -333,3 +333,38 @@ input:disabled { opacity: 0.6; }
   .workspace-hero:has(.primary-link) { flex-wrap: wrap; }
   .task-form-pair { grid-template-columns: minmax(0, 1fr); }
 }
+
+.marketing-clients { display: grid; gap: 0.8rem; margin-bottom: 1rem; }
+.marketing-clients summary { width: fit-content; cursor: pointer; color: var(--purple); font-weight: 700; }
+.marketing-clients form { margin-top: 0.7rem; }
+.month-title { display: flex; align-items: center; gap: 0.65rem; text-transform: capitalize; }
+.month-title svg { color: var(--purple); }
+.marketing-filters { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 0.7rem; align-items: end; padding: 0.85rem 1.15rem; }
+.marketing-filters select { width: 100%; min-width: 0; padding: 0.72rem 0.85rem; font: inherit; color: var(--ink); background: #110a17; border: 1px solid #543868; border-radius: 10px; }
+.marketing-day { border-top: 1px solid var(--border); }
+.marketing-day h3 { font-size: 0.9rem; font-weight: 700; margin: 0; color: var(--purple); }
+.marketing-day h3::first-letter { text-transform: uppercase; }
+.marketing-day .task-due span { border: 1px solid var(--border); border-radius: 8px; padding: 0.18rem 0.5rem; font-size: 0.8rem; }
+.schedule-summary { display: flex; flex-wrap: wrap; gap: 0.85rem 1.5rem; margin: 0 0 1rem; }
+.schedule-summary dt { color: var(--muted); }
+.schedule-summary dd { font-weight: 700; }
+.marketing-operations { flex-direction: column; }
+.marketing-operations > form { width: 100%; }
+@media (max-width: 620px) {
+  .marketing-filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .workspace-sidebar { align-items: flex-start; }
+  .workspace-nav { flex: 1; }
+}
+
+.marketing-day-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.4rem 1rem; padding: 0.55rem 1.15rem; background: #23132d; }
+.marketing-day-header a { font-size: 0.82rem; color: var(--cyan); }
+.marketing-day-header a:hover { text-decoration: underline; }
+
+@media (max-width: 620px) {
+  .workspace-sidebar { position: relative; display: block; }
+  .workspace-nav { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.2rem; }
+  .workspace-nav .workspace-link { padding-inline: 0.4rem; font-size: 0.78rem; }
+  .workspace-nav .workspace-link svg { width: 15px; height: 15px; }
+  .workspace-account { position: absolute; right: 0.45rem; bottom: 0.48rem; }
+  .workspace-nav .unread-badge { padding-inline: 0.28rem; font-size: 0.7rem; }
+}

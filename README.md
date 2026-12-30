@@ -30,6 +30,10 @@ O cadastro público está desabilitado no ambiente local. As tabelas do Hub são
 
 Donos podem criar, atribuir, editar, avisar e cancelar pelo painel. A mudança de responsável ou de prazo pede justificativa e entra no histórico. Colaboradores veem as tarefas atribuídas a eles e podem concluir tarefas de produção. Atribuições, alterações, cancelamentos e lembretes aparecem nas notificações do Hub. O fluxo atual não envia push nem e-mail.
 
+## Histórico e Marketing
+
+**Histórico** mostra tarefas concluídas ou canceladas, com data de encerramento quando registrada. **Marketing** reúne a agenda mensal de vídeos, fotos e posts por cliente. Donos cadastram clientes e planos, agendam publicações e atribuem tarefas de produção. Prazo de produção e data de publicação são separados. Após concluir a produção, um dono pode registrar manualmente que o conteúdo foi publicado. A agenda não publica nas redes sociais.
+
 ## Primeiro acesso
 
 Crie as contas autorizadas pelo painel Authentication do Supabase ou pela API administrativa oficial. Configure uma senha temporária exclusiva para cada pessoa e entregue-a por um canal privado. Vincule o UUID de cada conta à organização e ao papel autorizado em `hub_memberships`. Evite colocar senhas em commits ou mensagens do projeto.
