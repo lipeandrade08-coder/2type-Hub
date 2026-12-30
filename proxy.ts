@@ -8,7 +8,7 @@ export async function proxy(request: NextRequest) {
   if (!url || !key) return response;
 
   const supabase = createServerClient(url, key, {
-    cookieOptions: { httpOnly: true, sameSite: "lax", secure: new URL(url).protocol === "https:" },
+    cookieOptions: { name: "2type-hub-auth", httpOnly: true, sameSite: "lax", secure: new URL(url).protocol === "https:" },
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(entries, headers) {

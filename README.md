@@ -1,6 +1,6 @@
 # 2Type Hub
 
-Base local do PWA interno de demandas da 2Type. O projeto tem repositório e configuração de banco próprios.
+Base do PWA interno de demandas da 2Type. O Hub tem repositório próprio e usa tabelas com prefixo `hub_` no projeto Supabase compartilhado com o Alva.
 
 ## Origem
 
@@ -12,11 +12,19 @@ Pré-requisitos: Node.js 22 ou superior, npm e Docker.
 
 1. Execute `npm ci` e `npx supabase start`.
 2. Copie `.env.example` para `.env.local`. Preencha a URL e a chave publicável locais a partir de `npx supabase status`.
-3. No Supabase Studio local, crie contas fictícias em Authentication, com e-mails confirmados, e uma organização em `organizations`. Vincule os UUIDs em `memberships` com papel `owner` ou `collaborator`.
+3. No Supabase Studio local, crie contas fictícias em Authentication, com e-mails confirmados, e uma organização em `hub_organizations`. Vincule os UUIDs em `hub_memberships` com papel `owner` ou `collaborator`.
 4. Cadastre uma entrega e suas tarefas de teste com a mesma organização e atribua cada tarefa a um dos membros.
 5. Execute `npm run dev` e abra http://localhost:3000. Use as contas cadastradas para testar a visão de gestão e a visão individual.
 
-O cadastro público está desabilitado. Os fluxos de convite, recuperação e gestão de contas no Hub serão implementados na Fase 1. As tabelas são somente leitura para contas autenticadas nesta etapa.
+O cadastro público está desabilitado no ambiente local. As tabelas do Hub são somente leitura para contas autenticadas nesta etapa.
+
+## Supabase compartilhado
+
+- Em produção, o Hub usa o projeto Supabase do Alva com `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Use a chave publicável do projeto.
+- O Hub compartilha o catálogo de usuários e as credenciais do Supabase Auth. A sessão do aplicativo usa um cookie próprio, e as permissões do Hub dependem de um vínculo ativo em `hub_memberships`.
+- Para o piloto, vincule somente contas já existentes e confirmadas, com autorização das pessoas responsáveis pelo Hub. Criar uma conta ou confirmar um novo e-mail no projeto pode disparar rotinas do Alva. Crie contas fictícias no Supabase local para testar cadastro e isolamento.
+- A migração do Hub atua apenas nas tabelas `hub_*`. Mantenha os objetos e as configurações do Alva ao operar o Hub.
+- Desativar o vínculo no Hub retira o acesso ao Hub. A conta compartilhada continua sujeita às regras do Alva.
 
 ## Verificação
 

@@ -18,8 +18,8 @@ export default async function Dashboard({ searchParams }: {
   const userId = identity?.claims.sub;
   if (!userId) redirect("/login");
 
-  const { data: memberships, error: membershipError } = await supabase.from("memberships")
-    .select("organization_id, display_name, role, organizations!inner(id)").eq("user_id", userId).eq("is_active", true).limit(2);
+  const { data: memberships, error: membershipError } = await supabase.from("hub_memberships")
+    .select("organization_id, display_name, role, hub_organizations!inner(id)").eq("user_id", userId).eq("is_active", true).limit(2);
   if (membershipError || (memberships && memberships.length > 1)) throw new Error("Não foi possível carregar o vínculo com a equipe.");
   if (!memberships?.length) redirect("/login?erro=equipe");
 
@@ -27,7 +27,7 @@ export default async function Dashboard({ searchParams }: {
   const { visao, erro } = await searchParams;
   const owner = membership.role === "owner";
   const personal = !owner || visao === "minhas";
-  let query = supabase.from("tasks").select("id, title, due_at")
+  let query = supabase.from("hub_tasks").select("id, title, due_at")
     .eq("organization_id", membership.organization_id).eq("state", "open")
     .order("due_at").order("id").limit(30);
   if (personal) query = query.eq("assignee_id", userId);

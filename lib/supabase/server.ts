@@ -13,7 +13,7 @@ export async function createClient() {
 
   const cookieStore = await cookies();
   return createServerClient(config.url, config.key, {
-    cookieOptions: { httpOnly: true, sameSite: "lax", secure: new URL(config.url).protocol === "https:" },
+    cookieOptions: { name: "2type-hub-auth", httpOnly: true, sameSite: "lax", secure: new URL(config.url).protocol === "https:" },
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll(entries) {

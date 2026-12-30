@@ -16,7 +16,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       <h1 id="auth-title">Acesse o 2Type Hub</h1>
       <p>Painel interno de demandas da equipe.</p>
       {erro && Object.hasOwn(messages, erro) && <p role="alert" className="notice">{messages[erro]}</p>}
-      {!configured && <p role="status" className="notice">O ambiente local de autenticação ainda não foi configurado.</p>}
+      {!configured && <p role="status" className="notice">A autenticação do Hub ainda não foi configurada.</p>}
       <form action={signIn}>
         <label>E-mail<input type="email" name="email" required maxLength={254} autoComplete="username" disabled={!configured} /></label>
         <label>Senha<input type="password" name="password" required maxLength={256} autoComplete="current-password" disabled={!configured} /></label>
