@@ -30,9 +30,15 @@ O cadastro público está desabilitado no ambiente local. As tabelas do Hub são
 
 Donos podem criar, atribuir, editar, avisar e cancelar pelo painel. A mudança de responsável ou de prazo pede justificativa e entra no histórico. Colaboradores veem as tarefas atribuídas a eles e podem concluir tarefas de produção. Atribuições, alterações, cancelamentos e lembretes aparecem nas notificações do Hub. O fluxo atual não envia push nem e-mail.
 
+## Uso no celular
+
+A navegação inferior dá acesso ao painel, Marketing, conversas, avisos e perfil. Cada colaborador tem uma conversa privada compartilhada com os donos, atualizada enquanto está aberta. No perfil é possível editar nome de exibição, apresentação e foto, sem alterar papéis.
+
+Para ativar Web Push, abra **Meu perfil → Avisos no celular**. No iPhone, instale primeiro na Tela de Início. Os avisos são enviados por dispositivo e levam à caixa de notificações. Prazos próximos são avisados uma vez, até duas horas antes, e atrasos são avisados uma vez quando um prazo em aberto vence. O agendador em produção usa Supabase Cron e a função `hub-push`. O script de ativação está em `supabase/operations/enable-hub-push.sql`.
+
 ## Histórico e Marketing
 
-**Histórico** mostra tarefas concluídas ou canceladas, com data de encerramento quando registrada. **Marketing** reúne a agenda mensal de vídeos, fotos e posts por cliente. Donos cadastram clientes e planos, agendam publicações e atribuem tarefas de produção. Prazo de produção e data de publicação são separados. Após concluir a produção, um dono pode registrar manualmente que o conteúdo foi publicado. A agenda não publica nas redes sociais.
+**Histórico** mostra tarefas concluídas ou canceladas, com data de encerramento quando registrada. **Marketing** reúne a agenda mensal de vídeos, fotos e posts por cliente. Donos cadastram clientes e planos, agendam publicações e atribuem tarefas de produção. Prazo de produção e data de publicação são separados. Após concluir a produção, um dono pode registrar manualmente que o conteúdo foi publicado. A agenda não publica nas redes sociais. Cada cliente pode ter horários semanais recorrentes por formato, responsável e antecedência. A geração em lote exige confirmação da prévia e preserva as ocorrências já cadastradas.
 
 ## Primeiro acesso
 

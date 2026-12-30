@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { History } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getFirstAccessStatus } from "../../lib/hub/first-access";
 import { requireHubMembership } from "../../lib/hub/membership";
@@ -40,6 +42,7 @@ export default async function Dashboard({ searchParams }: {
     <Workspace page="dashboard" name={membership.display_name} owner={owner} unread={unread.count ?? 0}>
       {status === "senha-salva" && <p role="status" className="notice">Senha alterada.</p>}
       {erro === "saida" && <p role="alert" className="notice">Não foi possível encerrar a sessão. Tente novamente.</p>}
+      <div className="mobile-history"><Link href="/historico"><History size={16} aria-hidden="true" /> Histórico de tarefas</Link></div>
       <DemandBoard personal={personal} team={team} now={now} />
     </Workspace>
   );

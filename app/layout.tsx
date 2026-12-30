@@ -7,13 +7,14 @@ import "./globals.css";
 const inter = localFont({ src: "./fonts/inter.woff2", variable: "--font-inter", weight: "400 800", display: "swap", preload: false });
 const syne = localFont({ src: "./fonts/syne.woff2", variable: "--font-syne", weight: "600 800", display: "swap" });
 
-export const viewport: Viewport = { themeColor: "#0d0010", colorScheme: "dark" };
+export const viewport: Viewport = { themeColor: "#0d0010", colorScheme: "dark", viewportFit: "cover" };
 
 export const metadata: Metadata = {
   title: "2Type Hub",
   description: "Painel interno de demandas da 2Type",
   robots: { index: false, follow: false },
-  icons: { icon: "/brand/2type-icon.jpg", apple: "/brand/2type-icon.jpg" },
+  manifest: "/manifest.webmanifest",
+  icons: { icon: "/brand/2type-icon.jpg", apple: "/brand/hub-192.png" },
 };
 
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {

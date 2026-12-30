@@ -7,7 +7,7 @@ import { SubmitButton } from "../components/submit-button";
 import { markAllNoticesRead, markNoticeRead } from "./actions";
 
 export const dynamic = "force-dynamic";
-const labels: Record<string, string> = { assigned: "Nova atribuição", updated: "Tarefa atualizada", reminder: "Lembrete", canceled: "Tarefa cancelada" };
+const labels: Record<string, string> = { assigned: "Nova atribuição", updated: "Tarefa atualizada", reminder: "Lembrete", canceled: "Tarefa cancelada", due_soon: "Prazo próximo", overdue: "Prazo vencido" };
 
 export default async function Notices({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
   const [{ supabase, membership, userId }, { erro }] = await Promise.all([requireHubMembership(), searchParams]);
@@ -18,7 +18,8 @@ export default async function Notices({ searchParams }: { searchParams: Promise<
 
   return (
     <Workspace page="notices" name={membership.display_name} owner={membership.role === "owner"}>
-      <header className="workspace-hero"><div><h1>Notificações</h1><p>Atribuições, alterações e lembretes da sua equipe.</p></div></header>
+      <header className="workspace-hero"><div><h1>Notificações</h1><p>Atribuições, lembretes e prazos da sua equipe.</p></div></header>
+      <Link href="/perfil#push-settings" className="task-back">Configurar avisos no celular</Link>
       {erro && <p role="alert" className="notice">Não foi possível marcar os avisos como lidos.</p>}
       <section className="demand-panel" aria-labelledby="received-title">
         <div className="demand-panel-header">

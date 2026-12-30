@@ -13,7 +13,7 @@ const localDay = new Intl.DateTimeFormat("pt-BR", { dateStyle: "full", timeZone:
 const localTime = new Intl.DateTimeFormat("pt-BR", { timeStyle: "short", timeZone: "America/Sao_Paulo" });
 type AgendaItem = {
   task_id: string; format: MarketingFormat; publish_at: string; published_at: string | null;
-  hub_tasks: { title: string; state: string }; hub_marketing_clients: { name: string };
+  hub_tasks: { title: string; state: string }; hub_marketing_clients: { id: string; name: string };
 };
 
 export default async function Marketing({ searchParams }: {
@@ -27,7 +27,7 @@ export default async function Marketing({ searchParams }: {
   const page = params.pagina && /^\d{1,6}$/.test(params.pagina) ? Math.max(1, Number(params.pagina)) : 1;
   const start = (page - 1) * pageSize;
   let query = supabase.from("hub_marketing_posts")
-    .select("task_id,format,publish_at,published_at,hub_tasks!inner(title,state),hub_marketing_clients!inner(name)")
+    .select("task_id,format,publish_at,published_at,hub_tasks!inner(title,state),hub_marketing_clients!inner(id,name)")
     .eq("organization_id", membership.organization_id).gte("publish_at", month.start).lt("publish_at", month.end)
     .order("publish_at").order("task_id").range(start, start + pageSize);
   if (client) query = query.eq("client_id", client);
@@ -64,6 +64,10 @@ export default async function Marketing({ searchParams }: {
           <summary>Cadastrar cliente de marketing</summary>
           <ClientForm />
         </details>
+        {selectedClient && <div className="plan-links">
+          <Link className="task-back" href={`/marketing/clientes/${selectedClient.id}`}>Histórico de {selectedClient.name}</Link>
+          <Link className="task-back" href={`/marketing/clientes/${selectedClient.id}/plano`}>Configurar plano mensal</Link>
+        </div>}
         {selectedClient && <details><summary>Editar cliente: {selectedClient.name}</summary><ClientForm key={selectedClient.id} client={selectedClient} /></details>}
       </div>}
       <nav className="demand-switch" aria-label="Navegação por mês">
@@ -98,7 +102,7 @@ export default async function Marketing({ searchParams }: {
             <ul className="tasks">
               {posts.map((post) => <li className="task" key={post.task_id}>
                 <div><Link className="task-open" href={`/marketing/${post.task_id}`}>{post.hub_tasks.title}</Link>
-                <p>{post.hub_marketing_clients.name} · {marketingFormats[post.format]}</p></div>
+                <p><Link className="client-history-link" href={`/marketing/clientes/${post.hub_marketing_clients.id}`}>{post.hub_marketing_clients.name}</Link> · {marketingFormats[post.format]}</p></div>
                 <div className="task-due">
                   <time dateTime={post.publish_at}>{localTime.format(new Date(post.publish_at))}</time>
                   <span>{post.hub_tasks.state === "canceled" ? "Cancelado" : post.published_at ? "Publicado" :

@@ -1,11 +1,11 @@
-import { Bell, CalendarDays, History, LayoutGrid, LogOut, UserRound } from "lucide-react";
+import { Bell, CalendarDays, History, LayoutGrid, MessageCircle, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
-import { signOut } from "../login/actions";
 import { WorkspaceLink } from "./workspace-link";
-import { SubmitButton } from "./submit-button";
+import { SignoutForm } from "./signout-form";
+import { MobileNav } from "./mobile-nav";
 
 export function Workspace({ page, name, owner, unread = 0, children }: {
-  page: "dashboard" | "profile" | "notices" | "history" | "marketing";
+  page: "dashboard" | "profile" | "notices" | "history" | "marketing" | "chat";
   unread?: number;
   name: string;
   owner: boolean;
@@ -26,6 +26,9 @@ export function Workspace({ page, name, owner, unread = 0, children }: {
           {page === "marketing" ?
             <span className="workspace-link active" aria-current="page"><CalendarDays size={18} aria-hidden="true" /> Marketing</span> :
             <WorkspaceLink href="/marketing"><CalendarDays size={18} aria-hidden="true" /> Marketing</WorkspaceLink>}
+          {page === "chat" ?
+            <span className="workspace-link active" aria-current="page"><MessageCircle size={18} aria-hidden="true" /> Conversas</span> :
+            <WorkspaceLink href="/conversas"><MessageCircle size={18} aria-hidden="true" /> Conversas</WorkspaceLink>}
           {page === "notices" ?
             <span className="workspace-link active" aria-current="page"><Bell size={18} aria-hidden="true" /> Notificações</span> :
             <WorkspaceLink href="/notificacoes"><Bell size={18} aria-hidden="true" /> Notificações
@@ -38,14 +41,11 @@ export function Workspace({ page, name, owner, unread = 0, children }: {
         <div className="workspace-account" title={name}>
           <span className="account-avatar" aria-hidden="true">{initial}</span>
           <div className="account-label"><strong>{name}</strong><span>{owner ? "Gestão" : "Colaboração"}</span></div>
-          <form action={signOut}>
-            <SubmitButton className="quiet signout" pendingLabel="Saindo…" aria-label="Sair" title="Sair">
-              <LogOut size={17} aria-hidden="true" />
-            </SubmitButton>
-          </form>
+          <SignoutForm />
         </div>
       </aside>
       <div className="workspace-content">{children}</div>
+      <MobileNav page={page} unread={unread} />
     </div>
   );
 }

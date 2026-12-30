@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "2Type Hub",
+  "short_name": "2Type Hub",
+  "lang": "pt-BR",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "theme_color": "#0d0010",
+  "background_color": "#0d0010",
+  "icons": [
+    { "src": "/brand/hub-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/brand/hub-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
