@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import type { Department, DirectoryMember } from "../../lib/hub/reports";
 import { SubmitButton } from "../components/submit-button";
-import { assignDepartment, saveDepartment } from "./actions";
+import { assignDepartments, saveDepartment } from "./actions";
 
 export function DepartmentForm({ department }: { department?: Department }) {
   const [state, action] = useActionState(saveDepartment.bind(null, department?.id ?? null), { error: "" });
@@ -18,16 +18,24 @@ export function DepartmentForm({ department }: { department?: Department }) {
 }
 
 export function MemberSectorForm({ person, departments }: { person: DirectoryMember; departments: Department[] }) {
-  const [state, action] = useActionState(assignDepartment.bind(null, person.user_id), { error: "" });
-  const [selected, setSelected] = useState(person.department_id ?? "");
-  return <form className="task-form assign-sector" action={action}>
-    <label><span className="sr-only">Setor de {person.display_name}</span>
-      <select name="department" value={selected} onChange={(event) => setSelected(event.target.value)}>
-        <option value="">Sem setor</option>
-        {departments.map((department) => <option key={department.id} value={department.id}>{department.name}</option>)}
-      </select>
-    </label>
-    <SubmitButton pendingLabel="Salvando…" className="quiet" disabled={selected === (person.department_id ?? "")}>Salvar vínculo</SubmitButton>
-    {state.error && <p role="alert">{state.error}</p>}
-  </form>;
+  const [state, action] = useActionState(assignDepartments.bind(null, person.user_id), { error: "" });
+  const original = person.sectors.map(({ id }) => id);
+  const [selected, setSelected] = useState(original);
+  const changed = original.length !== selected.length || original.some((id) => !selected.includes(id));
+  return <details className="sector-editor">
+    <summary>Editar setores</summary>
+    <form className="task-form assign-sector" action={action}>
+      <fieldset className="plan-days">
+        <legend>Setores de {person.display_name}</legend>
+        {departments.map((department) => <label key={department.id}>
+          <input type="checkbox" name="department" value={department.id} checked={selected.includes(department.id)}
+            onChange={({ target: { checked } }) => setSelected((current) => checked ?
+              [...current, department.id] : current.filter((id) => id !== department.id))} />
+          {department.name}
+        </label>)}
+      </fieldset>
+      <SubmitButton pendingLabel="Salvando…" className="quiet" disabled={!changed}>Salvar setores</SubmitButton>
+      {state.error && <p role="alert">{state.error}</p>}
+    </form>
+  </details>;
 }

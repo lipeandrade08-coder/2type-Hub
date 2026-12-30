@@ -3,6 +3,7 @@ import { ChartNoAxesColumnIncreasing, History, UsersRound } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getFirstAccessStatus } from "../../lib/hub/first-access";
 import { requireHubMembership } from "../../lib/hub/membership";
+import { taskCardSelect, type TaskCardDetails } from "../../lib/hub/task-card";
 import { Workspace } from "../components/workspace";
 import { DemandBoard, type TaskList } from "./demand-board";
 
@@ -17,11 +18,11 @@ export default async function Dashboard({ searchParams }: {
   const owner = membership.role === "owner";
 
   async function loadTasks(personal: boolean): Promise<TaskList> {
-    let query = supabase.from("hub_tasks").select("id, title, due_at, started_at")
+    let query = supabase.from("hub_tasks").select(taskCardSelect)
       .eq("organization_id", membership.organization_id).eq("state", "open")
       .order("due_at").order("id").limit(30);
     if (personal) query = query.eq("assignee_id", userId);
-    const { data, error } = await query;
+    const { data, error } = await query.returns<TaskCardDetails[]>();
     return { tasks: data ?? [], failed: Boolean(error) };
   }
 

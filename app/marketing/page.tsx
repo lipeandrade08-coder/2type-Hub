@@ -1,7 +1,8 @@
 import Link from "next/link";
-import { CalendarDays, Plus } from "lucide-react";
+import { CalendarDays, CalendarPlus, Plus } from "lucide-react";
+import { captureSelect, type Capture } from "../../lib/hub/captures";
 import { requireHubMembership } from "../../lib/hub/membership";
-import { isTaskId } from "../../lib/hub/tasks";
+import { isTaskId, taskDate } from "../../lib/hub/tasks";
 import { isMarketingFormat, marketingFormats, type MarketingClient, type MarketingFormat } from "../../lib/hub/marketing";
 import { marketingDay, marketingMonth } from "../../lib/hub/marketing-dates";
 import { Workspace } from "../components/workspace";
@@ -17,7 +18,7 @@ type AgendaItem = {
 };
 
 export default async function Marketing({ searchParams }: {
-  searchParams: Promise<{ mes?: string; cliente?: string; formato?: string; status?: string; pagina?: string }>;
+  searchParams: Promise<{ mes?: string; cliente?: string; formato?: string; status?: string; pagina?: string; capturas?: string; agendados?: string }>;
 }) {
   const [{ supabase, membership }, params] = await Promise.all([requireHubMembership(), searchParams]);
   const owner = membership.role === "owner";
@@ -32,9 +33,16 @@ export default async function Marketing({ searchParams }: {
     .order("publish_at").order("task_id").range(start, start + pageSize);
   if (client) query = query.eq("client_id", client);
   if (format) query = query.eq("format", format);
-  const [agenda, clientList] = await Promise.all([
+  const capturePage = params.capturas && /^\d{1,6}$/.test(params.capturas) ? Math.max(1, Number(params.capturas)) : 1;
+  const captureOffset = (capturePage - 1) * pageSize;
+  let captureQuery = supabase.from("hub_captures").select(captureSelect).eq("organization_id", membership.organization_id)
+    .lt("starts_at", month.end).gt("ends_at", month.start).order("starts_at").order("task_id")
+    .range(captureOffset, captureOffset + pageSize);
+  if (client) captureQuery = captureQuery.eq("client_id", client);
+  const [agenda, clientList, captureAgenda] = await Promise.all([
     query.returns<AgendaItem[]>(),
     supabase.from("hub_marketing_clients").select("id,name,plan").eq("organization_id", membership.organization_id).order("name").returns<MarketingClient[]>(),
+    captureQuery.returns<Capture[]>(),
   ]);
   const groups = new Map<string, AgendaItem[]>();
   for (const post of agenda.data?.slice(0, pageSize) ?? []) {
@@ -44,11 +52,12 @@ export default async function Marketing({ searchParams }: {
     groups.set(key, group);
   }
   const selectedClient = clientList.data?.find((item) => item.id === client);
-  const href = (selected: string, targetPage = 1) => {
+  const href = (selected: string, targetPage = 1, targetCapturePage = 1) => {
     const query = new URLSearchParams({ mes: selected });
     if (client) query.set("cliente", client);
     if (format) query.set("formato", format);
     if (targetPage > 1) query.set("pagina", String(targetPage));
+    if (targetCapturePage > 1) query.set("capturas", String(targetCapturePage));
     return `/marketing?${query}`;
   };
 
@@ -58,6 +67,9 @@ export default async function Marketing({ searchParams }: {
         <div><h1>Marketing</h1><p>Agenda mensal de vídeos, fotos e posts por cliente.</p></div>
         {owner && <Link href={`/marketing/nova?${new URLSearchParams({ mes: month.selected, ...(client ? { cliente: client } : {}) })}`} className="primary-link"><Plus size={19} aria-hidden="true" /> Agendar conteúdo</Link>}
       </header>
+      {params.agendados && /^\d{1,2}$/.test(params.agendados) && <p className="notice" role="status">
+        {params.agendados} {params.agendados === "1" ? "publicação agendada" : "publicações agendadas"}. A produção foi atribuída ao responsável.
+      </p>}
       {params.status === "cliente" && <p className="notice" role="status">Cliente salvo.</p>}
       {owner && <div className="demand-panel task-content marketing-clients">
         <details>
@@ -75,6 +87,30 @@ export default async function Marketing({ searchParams }: {
         <Link href={href(month.current)}>Mês atual</Link>
         <Link href={href(month.next)}>Próximo mês</Link>
       </nav>
+      <section className="demand-panel capture-agenda" id="captacoes" aria-labelledby="capture-heading">
+        <div className="demand-panel-header">
+          <h2 id="capture-heading" className="month-title"><CalendarDays size={19} aria-hidden="true" /> Captações de {month.label}</h2>
+          {owner && <Link className="primary-link" href={client ? `/marketing/captacoes/nova?cliente=${client}` : "/marketing/captacoes/nova"}>
+            <Plus size={18} aria-hidden="true" /> Agendar captação
+          </Link>}
+        </div>
+        {captureAgenda.error ? <p role="alert" className="task">Não foi possível carregar as captações.</p> :
+          !captureAgenda.data?.length ? <p className="task">Nenhuma captação neste mês.</p> :
+            <ul className="tasks">{captureAgenda.data.slice(0, pageSize).map((capture) => <li className="task" key={capture.task_id}>
+              <div>
+                <Link className="task-open" href={`/marketing/captacoes/${capture.task_id}`}>{capture.task.title}</Link>
+                <p>{capture.client.name}{capture.location ? ` · ${capture.location}` : ""}</p>
+                <p><time dateTime={capture.starts_at}>{taskDate.format(new Date(capture.starts_at))}</time>
+                  {" – "}<time dateTime={capture.ends_at}>{taskDate.format(new Date(capture.ends_at))}</time></p>
+              </div>
+              {capture.task.state === "canceled" ? <span>Cancelada</span> :
+                <a className="demand-card-open" href={`/marketing/captacoes/${capture.task_id}/calendario`}><CalendarPlus size={16} aria-hidden="true" /> Adicionar à agenda</a>}
+            </li>)}</ul>}
+        {(capturePage > 1 || (captureAgenda.data?.length ?? 0) > pageSize) && <nav className="demand-switch list-pagination" aria-label="Páginas de captações">
+          {capturePage > 1 && <Link href={href(month.selected, page, capturePage - 1) + "#captacoes"}>Anterior</Link>}
+          {(captureAgenda.data?.length ?? 0) > pageSize && <Link href={href(month.selected, page, capturePage + 1) + "#captacoes"}>Próxima</Link>}
+        </nav>}
+      </section>
       <section className="demand-panel" aria-labelledby="month-title">
         <div className="demand-panel-header"><h2 id="month-title" className="month-title"><CalendarDays size={19} aria-hidden="true" /> {month.label}</h2></div>
         <form action="/marketing" className="marketing-filters">

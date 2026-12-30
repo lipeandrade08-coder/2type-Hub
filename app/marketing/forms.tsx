@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import type { Assignee } from "../../lib/hub/tasks";
 import { marketingFormats, type MarketingClient } from "../../lib/hub/marketing";
+import { WeekdayFields } from "./weekday-fields";
 import { SubmitButton } from "../components/submit-button";
 import { publishPost, saveMarketingClient, savePost } from "./actions";
 
@@ -20,9 +21,10 @@ export function ClientForm({ client }: { client?: MarketingClient }) {
 
 export function PostForm({ id, version, clients, assignees = [], initial }: {
   id: string; version: number | null; clients: MarketingClient[]; assignees?: Assignee[];
-  initial?: { client: string; format: string; date: string };
+  initial?: { client: string; format: string; date: string; month?: string };
 }) {
   const [result, action] = useActionState(savePost.bind(null, id, version), { error: "" });
+  const [weekly, setWeekly] = useState(false);
   const [fields, setFields] = useState({
     client: initial?.client ?? "", format: initial?.format ?? "", date: initial?.date ?? "",
     title: "", brief: "", assignee: "", production: "",
@@ -42,18 +44,24 @@ export function PostForm({ id, version, clients, assignees = [], initial }: {
         {Object.entries(marketingFormats).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
       </select></label>
     </div>
-    <label>Publicação (horário de Brasília)<input name="publish_at" type="datetime-local" required value={fields.date} onChange={(e) => setFields({ ...fields, date: e.target.value })} /></label>
+    {version === null && <fieldset className="plan-days">
+      <legend>Frequência</legend>
+      <label><input type="radio" name="mode" value="single" checked={!weekly} onChange={() => setWeekly(false)} /> Uma data</label>
+      <label><input type="radio" name="mode" value="weekly" checked={weekly} onChange={() => setWeekly(true)} /> Dias da semana</label>
+    </fieldset>}
+    {weekly ? <WeekdayFields initialMonth={initial?.month ?? ""} /> : <label>Publicação (horário de Brasília)<input name="publish_at" type="datetime-local" required value={fields.date} onChange={(e) => setFields({ ...fields, date: e.target.value })} /></label>}
     {version === null && <div className="task-form-pair">
       <label>Responsável<select name="assignee" required value={fields.assignee} onChange={(e) => setFields({ ...fields, assignee: e.target.value })}>
         <option value="" disabled>Selecione o responsável</option>
         {assignees.map((person) => <option key={person.user_id} value={person.user_id}>{person.display_name}</option>)}
       </select></label>
-      <label>Prazo de produção (opcional)<input name="production_due" type="datetime-local" value={fields.production} onChange={(e) => setFields({ ...fields, production: e.target.value })} /></label>
+      {weekly ? <label key="weekly-deadline">Antecedência da produção (dias)<input type="number" name="lead" min={0} max={30} defaultValue={0} required /></label> :
+      <label key="single-deadline">Prazo de produção (opcional)<input name="production_due" type="datetime-local" value={fields.production} onChange={(e) => setFields({ ...fields, production: e.target.value })} /></label>}
     </div>}
-    {version === null && <p>Sem prazo de produção, será usado o horário da publicação.</p>}
+    {version === null && !weekly && <p>Sem prazo de produção, será usado o horário da publicação.</p>}
     {result.error && <p role="alert" className="notice">{result.error}</p>}
     <SubmitButton pendingLabel="Salvando…" disabled={!clients.length || (version === null && !assignees.length)}>
-      {version === null ? "Agendar e atribuir produção" : "Salvar agendamento"}
+      {version === null ? (weekly ? "Agendar todas as datas" : "Agendar e atribuir produção") : "Salvar agendamento"}
     </SubmitButton>
   </form>;
 }

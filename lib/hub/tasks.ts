@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import type { TaskResource } from "./task-card";
 import { requireHubMembership } from "./membership";
 
 export function isTaskId(value: unknown): value is string {
@@ -12,7 +13,7 @@ export async function requireHubOwner() {
 }
 
 export type Assignee = { user_id: string; display_name: string; role: string };
-export type TaskFields = { title: string; brief: string; assignee: string; due: string };
+export type TaskFields = { title: string; brief: string; assignee: string; due: string; sector: string; links: TaskResource[] };
 
 const saoPaulo = new Intl.DateTimeFormat("en-CA", {
   timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit",

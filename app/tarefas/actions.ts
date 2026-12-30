@@ -3,12 +3,15 @@
 import { revalidatePath } from "next/cache";
 import { redirect, notFound } from "next/navigation";
 import { requireHubMembership } from "../../lib/hub/membership";
+import { maxTaskResources, taskResourceUrl, type TaskResource } from "../../lib/hub/task-card";
 import { isTaskId, parseTaskDate, requireHubOwner } from "../../lib/hub/tasks";
 
 function taskError(error: { code: string; message: string }) {
   if (error.code === "40001") return "A tarefa mudou. Recarregue a página antes de tentar novamente.";
   if (error.code === "42501" || error.code === "P0002") return "Você não tem acesso a essa ação.";
   if (error.message === "hub_recent_reminder") return "Um lembrete já foi enviado no último minuto.";
+  if (error.message === "hub_invalid_sector") return "Escolha um setor vinculado ao responsável.";
+  if (error.message === "hub_invalid_links") return "Confira os links da tarefa.";
   if (error.message === "hub_assignee") return "Escolha um responsável ativo da equipe.";
   if (error.message === "hub_production_after_publish") return "O prazo de produção precisa ser anterior ou igual à publicação agendada.";
   if (error.message === "hub_edit_reason") return "Informe o motivo para mudar o responsável ou o prazo.";
@@ -45,11 +48,27 @@ export async function saveTask(
     return { error: "Informe um título, um responsável ativo e um prazo válido." };
   }
 
+  const sector = values.get("sector");
+  if (sector !== "" && !isTaskId(sector)) return { error: "Selecione um setor válido." };
+  const labels = values.getAll("linkLabel");
+  const urls = values.getAll("linkUrl");
+  if (labels.length !== urls.length || labels.length > maxTaskResources) return { error: "Confira os links da tarefa." };
+  const links: TaskResource[] = [];
+  for (const [index, value] of urls.entries()) {
+    const label = labels[index];
+    if (typeof label !== "string" || typeof value !== "string") return { error: "Confira os links da tarefa." };
+    if (!label.trim() && !value.trim()) continue;
+    const url = taskResourceUrl(value.trim());
+    if (!label.trim() || label.trim().length > 80 || !url) return { error: "Informe um nome e uma URL HTTP ou HTTPS para cada link." };
+    links.push({ label: label.trim(), url });
+  }
+
   const action = version === null ? "create" : "edit";
-  const { error } = await supabase.rpc("hub_change_task", {
+  const { error } = await supabase.rpc("hub_save_task_details", {
     p_org: membership.organization_id, p_action: action, p_task: taskId, p_version: version,
     p_title: title, p_brief: brief, p_assignee: assignee, p_due: dueAt,
     p_reason: version !== null && typeof reason === "string" ? reason : null,
+    p_sector: sector || null, p_links: links,
   });
   if (error) return { error: taskError(error) };
   refreshTask(taskId);

@@ -27,14 +27,16 @@ export async function GET(request: Request) {
       "Concluídas com atraso", "% no prazo", "Canceladas", "Publicações registradas",
       "Total concluído", "Em aberto agora", "Em andamento agora", "Atrasadas agora", "Pessoas em andamento agora"],
   ] as (string | number)[][];
-  if (requested === "setor" && report.ownSector) {
-    rows.push(reportRow("Setor", report.ownSector.name, report.ownSector.name, report.ownSector.counts));
+  const sectorId = params.get("setor");
+  const sector = sectorId ? report.ownSectors.find(({ id }) => id === sectorId) : report.ownSectors[0];
+  if (requested === "setor" && sector) {
+    rows.push(reportRow("Setor", sector.name, sector.name, sector.counts));
   } else if (requested === "empresa" && membership.role === "owner" && report.company) {
     rows.push(reportRow("Empresa", "2Type", "", report.company));
     for (const person of report.people ?? []) rows.push(reportRow("Integrante", person.name, person.department ?? "Sem setor", person.counts));
     for (const sector of report.departments ?? []) rows.push(reportRow("Setor", sector.name, sector.name, sector.counts));
   } else {
-    rows.push(reportRow("Pessoal", membership.display_name, report.ownSector?.name ?? "", report.personal));
+    rows.push(reportRow("Pessoal", membership.display_name, report.ownSectors.map(({ name }) => name).join(", "), report.personal));
   }
   const csv = "\ufeff" + rows.map((row) => row.map(cell).join(";")).join("\r\n");
   return new Response(csv, { headers: {

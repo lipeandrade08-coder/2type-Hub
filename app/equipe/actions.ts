@@ -26,15 +26,15 @@ export async function saveDepartment(id: string | null, _previous: Result, form:
   redirect("/equipe?status=setor");
 }
 
-export async function assignDepartment(user: string, _previous: Result, form: FormData): Promise<Result> {
+export async function assignDepartments(user: string, _previous: Result, form: FormData): Promise<Result> {
   const { supabase, membership } = await requireHubOwner();
   if (!isTaskId(user)) notFound();
-  const department = form.get("department");
-  if (department !== "" && !isTaskId(department)) return { error: "Selecione um setor válido." };
-  const { error } = await supabase.rpc("hub_assign_department", {
-    p_org: membership.organization_id, p_member: user, p_department: department || null,
+  const departments = [...new Set(form.getAll("department"))];
+  if (!departments.every(isTaskId)) return { error: "Selecione setores válidos." };
+  const { error } = await supabase.rpc("hub_assign_departments", {
+    p_org: membership.organization_id, p_member: user, p_departments: departments,
   });
-  if (error) return { error: "Não foi possível atualizar o setor deste integrante." };
+  if (error) return { error: "Não foi possível atualizar os setores deste integrante." };
   revalidatePath("/equipe");
   revalidatePath("/relatorios");
   redirect("/equipe?status=integrante");

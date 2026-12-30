@@ -1,16 +1,21 @@
 "use client";
 
 import { useActionState, useState } from "react";
-import type { Assignee, TaskFields } from "../../lib/hub/tasks";
+import type { DirectoryMember } from "../../lib/hub/reports";
+import { maxTaskResources } from "../../lib/hub/task-card";
+import type { TaskFields } from "../../lib/hub/tasks";
 import { SubmitButton } from "../components/submit-button";
 import { saveTask, transitionTask } from "./actions";
 
 export function TaskForm({ id, version, initial, assignees }: {
-  id: string; version: number | null; initial: TaskFields; assignees: Assignee[];
+  id: string; version: number | null; initial: TaskFields; assignees: DirectoryMember[];
 }) {
   const [result, action] = useActionState(saveTask.bind(null, id, version), { error: "" });
   const inactive = initial.assignee && !assignees.some((person) => person.user_id === initial.assignee);
-  const [fields, setFields] = useState({ ...initial, assignee: inactive ? "" : initial.assignee, reason: "" });
+  const [fields, setFields] = useState({ ...initial, assignee: inactive ? "" : initial.assignee, sector: inactive ? "" : initial.sector, reason: "" });
+  const sectors = assignees.find((person) => person.user_id === fields.assignee)?.sectors ?? [];
+  const [linkSlots, setLinkSlots] = useState(() => Array.from({ length: Math.max(1, initial.links.length) }, (_, key) => key));
+  const [nextSlot, setNextSlot] = useState(linkSlots.length);
   const changeReasonRequired = version !== null && (fields.assignee !== initial.assignee || fields.due !== initial.due);
   return (
     <form className="task-form" action={action}>
@@ -18,7 +23,11 @@ export function TaskForm({ id, version, initial, assignees }: {
       <label>Descrição <textarea name="brief" rows={4} maxLength={4000} value={fields.brief} onChange={(event) => setFields({ ...fields, brief: event.target.value })} /></label>
       <div className="task-form-pair">
         <label>Responsável
-          <select name="assignee" required value={fields.assignee} onChange={(event) => setFields({ ...fields, assignee: event.target.value })}>
+          <select name="assignee" required value={fields.assignee} onChange={(event) => {
+            const assignee = event.target.value;
+            const assignedSectors = assignees.find((person) => person.user_id === assignee)?.sectors ?? [];
+            setFields({ ...fields, assignee, sector: assignedSectors.length === 1 ? assignedSectors[0].id : "" });
+          }}>
             <option value="" disabled>Selecione alguém da equipe</option>
             {assignees.map((person) => <option key={person.user_id} value={person.user_id}>{person.display_name}</option>)}
           </select>
@@ -27,6 +36,26 @@ export function TaskForm({ id, version, initial, assignees }: {
           <input name="due" type="datetime-local" required value={fields.due} onChange={(event) => setFields({ ...fields, due: event.target.value })} />
         </label>
       </div>
+      <label>Setor da demanda
+        <select name="sector" value={fields.sector} onChange={(event) => setFields({ ...fields, sector: event.target.value })}>
+          <option value="">Geral</option>
+          {fields.sector && !sectors.some(({ id }) => id === fields.sector) &&
+            <option value={fields.sector}>Setor registrado nesta tarefa</option>}
+          {sectors.map((sector) => <option key={sector.id} value={sector.id}>{sector.name}</option>)}
+        </select>
+      </label>
+      <fieldset className="task-resource-editor">
+        <legend>Links de trabalho (opcional)</legend>
+        {linkSlots.map((key, index) => <div className="resource-edit-row" key={key}>
+          <label>Nome do link<input name="linkLabel" defaultValue={initial.links[key]?.label} maxLength={80} placeholder="Ex.: Briefing no Drive" /></label>
+          <label>URL<input name="linkUrl" type="url" defaultValue={initial.links[key]?.url} maxLength={2048} placeholder="https://…" /></label>
+          <button type="button" className="quiet" aria-label={`Remover link ${index + 1}`} onClick={() => setLinkSlots(linkSlots.filter((slot) => slot !== key))}>Remover</button>
+        </div>)}
+        {linkSlots.length < maxTaskResources && <button type="button" className="quiet" onClick={() => {
+          setLinkSlots([...linkSlots, nextSlot]);
+          setNextSlot(nextSlot + 1);
+        }}>Adicionar link</button>}
+      </fieldset>
       {version !== null && <label>Motivo da alteração
         <input name="reason" maxLength={500} required={changeReasonRequired} value={fields.reason}
           onChange={(event) => setFields({ ...fields, reason: event.target.value })} />

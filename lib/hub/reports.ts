@@ -12,7 +12,7 @@ export type PersonReport = {
 export type DepartmentReport = { id: string | null; name: string; people: number; counts: ReportCounts };
 export type WeeklyReport = {
   personal: ReportCounts;
-  ownSector: { name: string; counts: ReportCounts } | null;
+  ownSectors: { id: string; name: string; counts: ReportCounts }[];
   company?: ReportCounts;
   team?: { active: number; collaborators: number; owners: number; inactive: number };
   people?: PersonReport[];
@@ -50,5 +50,5 @@ export function onTimeRate(counts: ReportCounts) {
 export type Department = { id: string; name: string; description: string };
 export type DirectoryMember = {
   user_id: string; display_name: string; role: string; is_active: boolean;
-  department_id: string | null; department_name: string | null;
+  sectors: Pick<Department, "id" | "name">[]; avatar: string | null;
 };

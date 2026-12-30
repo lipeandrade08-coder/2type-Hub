@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { Department, DirectoryMember } from "../../lib/hub/reports";
 import { requireHubOwner } from "../../lib/hub/tasks";
@@ -9,7 +10,7 @@ export const dynamic = "force-dynamic";
 export default async function Team({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
   const [{ supabase, membership }, { status }] = await Promise.all([requireHubOwner(), searchParams]);
   const [people, departments] = await Promise.all([
-    supabase.rpc("hub_team_directory", { p_org: membership.organization_id }),
+    supabase.rpc("hub_team_sectors", { p_org: membership.organization_id, p_avatars: true }),
     supabase.from("hub_departments").select("id,name,description").eq("organization_id", membership.organization_id)
       .order("name").returns<Department[]>(),
   ]);
@@ -22,7 +23,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
       <Link href="/relatorios" className="primary-link">Relatórios</Link>
     </header>
     {status === "setor" && <p className="notice" role="status">Setor salvo.</p>}
-    {status === "integrante" && <p className="notice" role="status">Vínculo atualizado.</p>}
+    {status === "integrante" && <p className="notice" role="status">Setores atualizados.</p>}
     <dl className="metrics team-totals">
       <div className="metric"><dt>Integrantes ativos</dt><dd>{people.error ? "—" : active.length}</dd></div>
       <div className="metric"><dt>Colaboradores</dt><dd>{people.error ? "—" : active.filter((person) => person.role === "collaborator").length}</dd></div>
@@ -33,7 +34,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
       {departments.error ? <p role="alert">Não foi possível carregar os setores.</p> : <>
         <details><summary>Novo setor</summary><DepartmentForm /></details>
         {sectors.map((department) => <details key={department.id}>
-          <summary>{department.name} · {active.filter((person) => person.department_id === department.id).length} ativos</summary>
+          <summary>{department.name} · {active.filter((person) => person.sectors.some((sector) => sector.id === department.id)).length} ativos</summary>
           <DepartmentForm key={`${department.id}:${department.name}:${department.description}`} department={department} />
         </details>)}
       </>}
@@ -43,10 +44,13 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
       {people.error ? <p className="task" role="alert">Não foi possível carregar a equipe.</p> : !directory.length ?
         <p className="task">Nenhum integrante encontrado.</p> :
         <ul className="tasks">{directory.map((person) => <li className="task" key={person.user_id}>
-          <div><strong>{person.display_name}</strong><p>
-            {person.role === "owner" ? "Gestão" : "Colaboração"} · {person.is_active ? "Ativo" : "Inativo"} · {person.department_name ?? "Sem setor"}
-          </p></div>
-          {person.is_active && !departments.error && <MemberSectorForm key={`${person.user_id}:${person.department_id}`} person={person} departments={sectors} />}
+          <div className="team-identity">
+            {person.avatar ? <Image width={44} height={44} src={person.avatar} alt="" unoptimized /> :
+              <span className="account-avatar" aria-hidden="true">{person.display_name.trim().charAt(0).toLocaleUpperCase("pt-BR")}</span>}
+            <div><strong>{person.display_name}</strong><p>
+            {person.role === "owner" ? "Gestão" : "Colaboração"} · {person.is_active ? "Ativo" : "Inativo"} · {(person.sectors.map((sector) => sector.name).join(", ") || "Sem setor")}
+          </p></div></div>
+          {person.is_active && !departments.error && sectors.length > 0 && <MemberSectorForm key={`${person.user_id}:${person.sectors.map(({ id }) => id).join(",")}`} person={person} departments={sectors} />}
         </li>)}</ul>}
     </section>
   </Workspace>;

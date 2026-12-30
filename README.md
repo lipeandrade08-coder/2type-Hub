@@ -58,6 +58,9 @@ Cada integrante com vínculo ativo pode salvar ou remover seus endereços de rec
 
 ## Equipe e relatórios
 
-Donos configuram setores e vinculam integrantes ativos em **Equipe e setores**. O responsável usa **Iniciar tarefa** para registrar trabalho em andamento. Os relatórios consultam semanas de segunda a domingo no horário de Brasília e podem ser exportados em CSV. Donos veem a empresa, setores e pessoas. Colaboradores veem os próprios números e, quando vinculados, os totais do seu setor.
+Donos configuram setores e vinculam cada integrante ativo a um ou mais em **Equipe e setores**. Ao criar uma demanda, a gestão pode selecionar o setor do responsável e adicionar até seis links de trabalho. O cartão em **Minhas demandas** e no aviso de atribuição mostra instruções, prazo e links. O responsável usa **Iniciar tarefa** para registrar trabalho em andamento. Os relatórios consultam semanas de segunda a domingo no horário de Brasília e podem ser exportados em CSV. Donos veem a empresa, setores e pessoas. Colaboradores veem os próprios números e, quando vinculados, os totais de cada setor ao qual pertencem. Cada tarefa é atribuída a um setor no relatório e conta uma vez no total da empresa.
 
 O número de pessoas em andamento conta integrantes ativos com ao menos uma tarefa aberta e iniciada. Conclusões no prazo usam a data de encerramento e o prazo da tarefa. Tarefas encerradas preservam o setor registrado no momento do encerramento. Tarefas antigas sem esse registro ficam em **Sem setor**.
+
+
+**Captações e agendamentos em lote.** Em Marketing, a gestão pode agendar uma captação para um cliente e avisar o responsável automaticamente. A captação aparece na agenda do Hub e pode ser baixada como evento de calendário (ICS), sem sincronização posterior de alterações. Em Agendar conteúdo, o modo **Dias da semana** mostra as ocorrências do mês e aceita um horário de publicação para cada dia escolhido.

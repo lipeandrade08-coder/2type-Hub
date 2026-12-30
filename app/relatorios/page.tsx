@@ -48,15 +48,19 @@ function CompactCounts({ counts }: { counts: ReportCounts }) {
   </dl>;
 }
 
-export default async function Reports({ searchParams }: { searchParams: Promise<{ semana?: string; visao?: string }> }) {
+export default async function Reports({ searchParams }: { searchParams: Promise<{ semana?: string; visao?: string; setor?: string }> }) {
   const [{ supabase, membership }, params] = await Promise.all([requireHubMembership(), searchParams]);
   const owner = membership.role === "owner";
   const week = reportWeek(params.semana);
   const { data, error } = await supabase.rpc("hub_weekly_report", { p_org: membership.organization_id, p_week: week.start });
   const report = data as WeeklyReport | null;
-  const view = params.visao === "setor" && report?.ownSector ? "setor" :
+  const sectors = report?.ownSectors ?? [];
+  const sector = sectors.find(({ id }) => id === params.setor) ?? (!params.setor ? sectors[0] : undefined);
+  const view = params.visao === "setor" && sector ? "setor" :
     params.visao === "pessoal" || !owner ? "pessoal" : "empresa";
-  const href = (period: string, tab = view) => `/relatorios?semana=${period}&visao=${tab}`;
+  const query = (period: string, tab = view, sectorId = sector?.id) =>
+    `semana=${period}&visao=${tab}${tab === "setor" && sectorId ? `&setor=${sectorId}` : ""}`;
+  const href = (period: string, tab = view, sectorId = sector?.id) => `/relatorios?${query(period, tab, sectorId)}`;
 
   return <Workspace page="reports" name={membership.display_name} owner={owner}>
     <header className="workspace-hero">
@@ -75,14 +79,15 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
           <Link href={href(week.current)}>Semana atual</Link>
         </>}
       </nav>
-      {report && !error && <a className="task-open report-export" href={`/api/relatorios?semana=${week.start}&visao=${view}`}>
+      {report && !error && <a className="task-open report-export" href={`/api/relatorios?${query(week.start)}`}>
         <ArrowDownToLine size={17} aria-hidden="true" /> Baixar CSV
       </a>}
     </section>
     <nav className="demand-switch report-tabs" aria-label="Visão do relatório">
       {owner && <Link href={href(week.start, "empresa")} aria-current={view === "empresa" ? "page" : undefined}>Empresa</Link>}
       <Link href={href(week.start, "pessoal")} aria-current={view === "pessoal" ? "page" : undefined}>Meu desempenho</Link>
-      {report?.ownSector && <Link href={href(week.start, "setor")} aria-current={view === "setor" ? "page" : undefined}>Meu setor</Link>}
+      {sectors.map((item) => <Link key={item.id} href={href(week.start, "setor", item.id)}
+        aria-current={view === "setor" && sector?.id === item.id ? "page" : undefined}>{item.name}</Link>)}
     </nav>
     {error || !report ? <p role="alert" className="notice">Não foi possível carregar o relatório desta semana.</p> : <>
       {view === "empresa" && report.company && report.team && <>
@@ -113,12 +118,12 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
         </section>
       </>}
       {view === "pessoal" && <Metrics counts={report.personal} title="Meu desempenho" />}
-      {view === "setor" && report.ownSector && <Metrics counts={report.ownSector.counts} title={report.ownSector.name} showPeople />}
+      {view === "setor" && sector && <Metrics counts={sector.counts} title={sector.name} showPeople />}
       <details className="demand-panel task-content report-panel report-method">
         <summary>Como os números são calculados</summary>
         <p>Uma pessoa conta como em andamento quando tem pelo menos uma tarefa aberta que ela marcou como iniciada. Isso mede trabalho registrado no Hub.</p>
         <p>O percentual no prazo usa as conclusões da semana. Publicações registradas aparecem em uma contagem própria. A situação atual do trabalho é consultada no momento em que você abre o relatório.</p>
-        <p>As tarefas encerradas a partir desta versão preservam o setor do responsável naquele momento. Tarefas antigas sem setor registrado ficam em Sem setor.</p>
+        <p>Cada tarefa conta uma vez. O relatório por setor usa o setor da demanda. Quando ele não foi indicado, usa o setor do responsável se ele tiver apenas um. Tarefas encerradas preservam a classificação registrada no encerramento.</p>
       </details>
     </>}
   </Workspace>;

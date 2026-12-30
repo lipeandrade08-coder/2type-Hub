@@ -40,6 +40,35 @@ export async function savePost(id: string, version: number | null, _previous: Fo
   if (!isTaskId(id)) notFound();
   const client = form.get("client");
   const format = form.get("format");
+  if (version === null && form.get("mode") === "weekly") {
+    const month = form.get("month");
+    const title = form.get("title");
+    const brief = form.get("brief");
+    const assignee = form.get("assignee");
+    const lead = Number(form.get("lead"));
+    const days = [...new Set(form.getAll("weekday"))];
+    if (!isTaskId(client) || !isMarketingFormat(format) || !isTaskId(assignee) ||
+        typeof month !== "string" || !/^20\d\d-(0[1-9]|1[0-2])$/.test(month) ||
+        typeof title !== "string" || !title.trim() || title.trim().length > 160 ||
+        typeof brief !== "string" || brief.length > 4000 || !Number.isInteger(lead) || lead < 0 || lead > 30 ||
+        !days.length || !days.every((day) => typeof day === "string" && /^[1-7]$/.test(day))) {
+      return { error: "Confira o mês, os dias da semana, o cliente e os dados da produção." };
+    }
+    const slots = Object.fromEntries(days.map((day) => [day as string, form.get(`time-${day}`)]));
+    if (Object.values(slots).some((time) => typeof time !== "string" || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time))) {
+      return { error: "Informe o horário de publicação para cada dia escolhido." };
+    }
+    const { data, error } = await supabase.rpc("hub_schedule_content_weekdays", {
+      p_org: membership.organization_id, p_batch: id, p_client: client, p_format: format,
+      p_month: `${month}-01`, p_slots: slots, p_title: title, p_brief: brief, p_assignee: assignee, p_lead: lead,
+    });
+    if (error || !Number.isInteger(data)) return { error: "Não foi possível agendar as datas do mês. Confira os dados e tente novamente." };
+    revalidatePath("/marketing");
+    revalidatePath("/relatorios");
+    revalidatePath("/dashboard");
+    revalidatePath("/notificacoes");
+    redirect(`/marketing?mes=${month}&cliente=${client}&agendados=${data}`);
+  }
   const time = form.get("publish_at");
   const publishAt = typeof time === "string" ? parseTaskDate(time) : null;
   if (!isTaskId(client) || !isMarketingFormat(format) || !publishAt) {

@@ -5,8 +5,9 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { MouseEvent } from "react";
 
-type Task = { id: string; title: string; due_at: string; started_at: string | null };
-export type TaskList = { tasks: Task[]; failed: boolean };
+import type { TaskCardDetails } from "../../lib/hub/task-card";
+import { DemandCard } from "../components/demand-card";
+export type TaskList = { tasks: TaskCardDetails[]; failed: boolean };
 const timeZone = "America/Sao_Paulo";
 const dates = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone });
 const dayKey = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone });
@@ -61,8 +62,8 @@ export function DemandBoard({ personal, team, now }: { personal: TaskList; team:
             <p><strong>Nenhuma demanda em aberto</strong></p>
             <p>{isPersonal ? "As demandas atribuídas a você aparecem aqui." : "As demandas da equipe aparecem aqui conforme forem atribuídas."}</p>
           </div> :
-            <ul className="tasks" aria-label="Próximos prazos">
-              {list.tasks.map((task) => (
+            <ul className={isPersonal ? "demand-cards" : "tasks"} aria-label="Próximos prazos">
+              {list.tasks.map((task) => isPersonal ? <li key={task.id}><DemandCard task={task} now={now} /></li> : (
                 <li key={task.id} className="task">
                   <Link className="task-open" href={`/tarefas/${task.id}`}>{task.title}</Link>
                   <div className="task-due">
