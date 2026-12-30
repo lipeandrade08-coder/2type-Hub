@@ -75,14 +75,10 @@ button:disabled {
   letter-spacing: 0.12em;
   text-decoration: none;
 }
-.brand i {
-  background: var(--violet);
-  border-radius: 10px;
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  font-style: normal;
+.brand-logo {
+  display: block;
+  border-radius: 50%;
+  object-fit: cover;
 }
 .brand small {
   color: var(--lavender);

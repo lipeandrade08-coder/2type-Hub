@@ -1,14 +1,14 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { getHubCookieOptions, getSupabaseConfig } from "./lib/supabase/config";
 
 export async function proxy(request: NextRequest) {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  const config = getSupabaseConfig();
   let response = NextResponse.next({ request });
-  if (!url || !key) return response;
+  if (!config) return response;
 
-  const supabase = createServerClient(url, key, {
-    cookieOptions: { name: "2type-hub-auth", httpOnly: true, sameSite: "lax", secure: new URL(url).protocol === "https:" },
+  const supabase = createServerClient(config.url, config.key, {
+    cookieOptions: getHubCookieOptions(config.url),
     cookies: {
       getAll: () => request.cookies.getAll(),
       setAll(entries, headers) {

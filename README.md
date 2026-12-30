@@ -20,7 +20,7 @@ O cadastro público está desabilitado no ambiente local. As tabelas do Hub são
 
 ## Supabase compartilhado
 
-- Em produção, o Hub usa o projeto Supabase do Alva com `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Use a chave publicável do projeto.
+- O projeto oficial em `2type-hub.vercel.app` tem configuração padrão para o Supabase do Alva. Para sobrescrever a configuração ou usar outro ambiente, defina `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` em conjunto. Use somente a chave publicável.
 - O Hub compartilha o catálogo de usuários e as credenciais do Supabase Auth. A sessão do aplicativo usa um cookie próprio, e as permissões do Hub dependem de um vínculo ativo em `hub_memberships`.
 - Para o piloto, vincule somente contas já existentes e confirmadas, com autorização das pessoas responsáveis pelo Hub. Criar uma conta ou confirmar um novo e-mail no projeto pode disparar rotinas do Alva. Crie contas fictícias no Supabase local para testar cadastro e isolamento.
 - A migração do Hub atua apenas nas tabelas `hub_*`. Mantenha os objetos e as configurações do Alva ao operar o Hub.

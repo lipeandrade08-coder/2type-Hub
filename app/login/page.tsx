@@ -1,4 +1,4 @@
-import { getSupabaseConfig } from "../../lib/supabase/server";
+import { getSupabaseConfig } from "../../lib/supabase/config";
 import { signIn } from "./actions";
 
 const messages: Record<string, string> = {

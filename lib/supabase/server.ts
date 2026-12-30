@@ -1,11 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 
-export function getSupabaseConfig() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  return url && key ? { url, key } : null;
-}
+import { getHubCookieOptions, getSupabaseConfig } from "./config";
 
 export async function createClient() {
   const config = getSupabaseConfig();
@@ -13,7 +9,7 @@ export async function createClient() {
 
   const cookieStore = await cookies();
   return createServerClient(config.url, config.key, {
-    cookieOptions: { name: "2type-hub-auth", httpOnly: true, sameSite: "lax", secure: new URL(config.url).protocol === "https:" },
+    cookieOptions: getHubCookieOptions(config.url),
     cookies: {
       getAll: () => cookieStore.getAll(),
       setAll(entries) {
