@@ -1,5 +1,6 @@
 import { getSupabaseConfig } from "../../lib/supabase/config";
 import { signIn } from "./actions";
+import { SubmitButton } from "../components/submit-button";
 
 const messages: Record<string, string> = {
   dados: "Confira o e-mail e a senha.",
@@ -21,7 +22,7 @@ export default async function Login({ searchParams }: { searchParams: Promise<{ 
       <form action={signIn}>
         <label>E-mail<input type="email" name="email" required maxLength={254} autoComplete="username" disabled={!configured} /></label>
         <label>Senha<input type="password" name="password" required maxLength={256} autoComplete="current-password" disabled={!configured} /></label>
-        <button type="submit" disabled={!configured}>Entrar</button>
+        <SubmitButton pendingLabel="Entrando…" disabled={!configured}>Entrar</SubmitButton>
       </form>
     </section>
   );

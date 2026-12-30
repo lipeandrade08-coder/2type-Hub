@@ -3,6 +3,7 @@ import { requireHubMembership } from "../../lib/hub/membership";
 import { getFirstAccessStatus } from "../../lib/hub/first-access";
 import { changePassword, continueToDashboard } from "./actions";
 import { signOut } from "../login/actions";
+import { SubmitButton } from "../components/submit-button";
 
 export const dynamic = "force-dynamic";
 
@@ -40,13 +41,13 @@ export default async function FirstAccess({ searchParams }: {
         <label>Confirme a nova senha
           <input type="password" required name="confirm_password" minLength={12} maxLength={72} autoComplete="new-password" />
         </label>
-        <button type="submit">Alterar senha</button>
+        <SubmitButton pendingLabel="Alterando senha…">Alterar senha</SubmitButton>
       </form>}
       {seen ? <nav className="filters"><Link href="/perfil">Voltar ao meu perfil</Link></nav> :
         <form action={continueToDashboard}>
-          <button type="submit" className="quiet">{changed ? "Ir para o painel" : "Continuar por agora"}</button>
+          <SubmitButton className="quiet" pendingLabel="Abrindo painel…">{changed ? "Ir para o painel" : "Continuar por agora"}</SubmitButton>
         </form>}
-      <form action={signOut}><button type="submit" className="quiet">Sair</button></form>
+      <form action={signOut}><SubmitButton className="quiet" pendingLabel="Saindo…">Sair</SubmitButton></form>
     </section>
   );
 }

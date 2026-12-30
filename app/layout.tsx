@@ -1,7 +1,13 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import localFont from "next/font/local";
 import Image from "next/image";
 import Link from "next/link";
 import "./globals.css";
+
+const inter = localFont({ src: "./fonts/inter.woff2", variable: "--font-inter", weight: "400 800", display: "swap", preload: false });
+const syne = localFont({ src: "./fonts/syne.woff2", variable: "--font-syne", weight: "600 800", display: "swap" });
+
+export const viewport: Viewport = { themeColor: "#0d0010", colorScheme: "dark" };
 
 export const metadata: Metadata = {
   title: "2Type Hub",
@@ -12,12 +18,12 @@ export const metadata: Metadata = {
 
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" className={`${inter.variable} ${syne.variable}`}>
       <body>
         <header className="top">
-          <Link href="/" className="brand">
+          <Link href="/dashboard" className="brand" prefetch={false}>
             <Image src="/brand/2type-logo.jpeg" alt="" width={44} height={44} className="brand-logo" preload />
-            <span>2TYPE <small>HUB</small></span>
+            <span>2<span className="brand-highlight">Type</span> <small>Hub</small></span>
           </Link>
         </header>
         <main>{children}</main>
