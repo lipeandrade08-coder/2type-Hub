@@ -26,6 +26,10 @@ O cadastro público está desabilitado no ambiente local. As tabelas do Hub são
 - A migração do Hub atua apenas nas tabelas `hub_*`. Mantenha os objetos e as configurações do Alva ao operar o Hub.
 - Desativar o vínculo no Hub retira o acesso ao Hub. A conta compartilhada continua sujeita às regras do Alva.
 
+## Gestão de tarefas
+
+Donos podem criar, atribuir, editar, avisar e cancelar pelo painel. A mudança de responsável ou de prazo pede justificativa e entra no histórico. Colaboradores veem as tarefas atribuídas a eles e podem concluir tarefas de produção. Atribuições, alterações, cancelamentos e lembretes aparecem nas notificações do Hub. O fluxo atual não envia push nem e-mail.
+
 ## Primeiro acesso
 
 Crie as contas autorizadas pelo painel Authentication do Supabase ou pela API administrativa oficial. Configure uma senha temporária exclusiva para cada pessoa e entregue-a por um canal privado. Vincule o UUID de cada conta à organização e ao papel autorizado em `hub_memberships`. Evite colocar senhas em commits ou mensagens do projeto.

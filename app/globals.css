@@ -291,3 +291,45 @@ input:disabled { opacity: 0.6; }
 @media (prefers-reduced-motion: reduce) {
   .link-spinner { animation: none; border-color: var(--cyan); }
 }
+
+.primary-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0.6rem 0.95rem;
+  color: white;
+  background: linear-gradient(125deg, #7028aa, #8038c6);
+  border: 1px solid #ae6bec;
+  border-radius: 10px;
+  font-weight: 700;
+}
+.primary-link:hover { filter: brightness(1.12); }
+.task-open { font-weight: 700; overflow-wrap: anywhere; }
+.task-open:hover { color: var(--purple); text-decoration: underline; }
+.task-back { display: inline-block; margin-bottom: 0.85rem; color: var(--purple); font-weight: 650; }
+.task-content { padding: clamp(1rem, 4vw, 1.6rem); }
+.task-form { display: grid; gap: 0.9rem; }
+.task-form button, .task-action button { justify-self: start; }
+.task-form-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+.task-form select, .task-form textarea {
+  width: 100%; min-width: 0; padding: 0.72rem 0.85rem; font: inherit;
+  background: #110a17; color: var(--ink); border: 1px solid #543868; border-radius: 10px;
+}
+.task-form textarea { resize: vertical; }
+.task-brief { margin-top: 0.45rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.task-operations { display: flex; gap: 0.75rem; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 1rem; margin-top: 1rem; }
+.task-action { display: grid; gap: 0.6rem; }
+.task-cancel { flex-basis: 100%; }
+.task-cancel summary { width: fit-content; cursor: pointer; color: #ffc2ce; font-weight: 650; }
+.task-cancel .task-action { max-width: 520px; margin-top: 0.7rem; }
+.task-history { margin-top: 1rem; }
+.task-history .task { padding-inline: 0; }
+.task-history > p { margin-top: 0.5rem; }
+.unread-badge { padding: 0 0.38rem; color: var(--ink); background: #622b9a; border-radius: 7px; font-size: 0.76rem; }
+@media (max-width: 560px) {
+  .workspace-hero:has(.primary-link) { flex-wrap: wrap; }
+  .task-form-pair { grid-template-columns: minmax(0, 1fr); }
+}

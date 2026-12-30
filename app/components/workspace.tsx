@@ -1,11 +1,12 @@
-import { LayoutGrid, LogOut, UserRound } from "lucide-react";
+import { Bell, LayoutGrid, LogOut, UserRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { signOut } from "../login/actions";
 import { WorkspaceLink } from "./workspace-link";
 import { SubmitButton } from "./submit-button";
 
-export function Workspace({ page, name, owner, children }: {
-  page: "dashboard" | "profile";
+export function Workspace({ page, name, owner, unread = 0, children }: {
+  page: "dashboard" | "profile" | "notices";
+  unread?: number;
   name: string;
   owner: boolean;
   children: ReactNode;
@@ -19,6 +20,11 @@ export function Workspace({ page, name, owner, children }: {
           {page === "dashboard" ?
             <span className="workspace-link active" aria-current="page"><LayoutGrid size={18} aria-hidden="true" /> Painel</span> :
             <WorkspaceLink href="/dashboard" prefetch><LayoutGrid size={18} aria-hidden="true" /> Painel</WorkspaceLink>}
+          {page === "notices" ?
+            <span className="workspace-link active" aria-current="page"><Bell size={18} aria-hidden="true" /> Notificações</span> :
+            <WorkspaceLink href="/notificacoes"><Bell size={18} aria-hidden="true" /> Notificações
+              {unread > 0 && <span className="unread-badge" aria-label={`${unread} não lidas`}>{unread}</span>}
+            </WorkspaceLink>}
           {page === "profile" ?
             <span className="workspace-link active" aria-current="page"><UserRound size={18} aria-hidden="true" /> Meu perfil</span> :
             <WorkspaceLink href="/perfil" prefetch><UserRound size={18} aria-hidden="true" /> Meu perfil</WorkspaceLink>}

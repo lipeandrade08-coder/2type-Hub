@@ -23,10 +23,12 @@ export default async function Dashboard({ searchParams }: {
     return { tasks: data ?? [], failed: Boolean(error) };
   }
 
-  const [firstAccess, personal, team] = await Promise.all([
+  const [firstAccess, personal, team, unread] = await Promise.all([
     getFirstAccessStatus(supabase, userId),
     loadTasks(true),
     owner ? loadTasks(false) : null,
+    supabase.from("hub_notifications").select("id", { count: "exact", head: true })
+      .eq("organization_id", membership.organization_id).eq("recipient_id", userId).is("read_at", null),
   ]);
   if (!firstAccess.seen && !firstAccess.error && erro !== "saida") redirect("/primeiro-acesso");
 
@@ -35,7 +37,7 @@ export default async function Dashboard({ searchParams }: {
   const now = Date.now();
 
   return (
-    <Workspace page="dashboard" name={membership.display_name} owner={owner}>
+    <Workspace page="dashboard" name={membership.display_name} owner={owner} unread={unread.count ?? 0}>
       {status === "senha-salva" && <p role="status" className="notice">Senha alterada.</p>}
       {erro === "saida" && <p role="alert" className="notice">Não foi possível encerrar a sessão. Tente novamente.</p>}
       <DemandBoard personal={personal} team={team} now={now} />

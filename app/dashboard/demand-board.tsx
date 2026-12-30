@@ -1,6 +1,7 @@
 "use client";
 
-import { CalendarClock, Clock3, ListChecks, PanelsTopLeft, UserRound, UsersRound } from "lucide-react";
+import { CalendarClock, Clock3, ListChecks, PanelsTopLeft, Plus, UserRound, UsersRound } from "lucide-react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { MouseEvent } from "react";
 
@@ -34,7 +35,8 @@ export function DemandBoard({ personal, team, now }: { personal: TaskList; team:
           <h1 id="agenda-title">{title}</h1>
           <p>{isPersonal ? "Acompanhe o que está com você e os próximos prazos." : "Acompanhe o trabalho em aberto e os próximos prazos da equipe."}</p>
         </div>
-        <div className="hero-icon" aria-hidden="true"><PanelsTopLeft size={54} strokeWidth={1.35} /></div>
+        {team ? <Link href="/tarefas/nova" className="primary-link"><Plus size={19} aria-hidden="true" /> Nova tarefa</Link> :
+          <div className="hero-icon" aria-hidden="true"><PanelsTopLeft size={54} strokeWidth={1.35} /></div>}
       </header>
 
       {team && <nav className="demand-switch" aria-label="Visão de demandas">
@@ -62,7 +64,7 @@ export function DemandBoard({ personal, team, now }: { personal: TaskList; team:
             <ul className="tasks" aria-label="Próximos prazos">
               {list.tasks.map((task) => (
                 <li key={task.id} className="task">
-                  <strong>{task.title}</strong>
+                  <Link className="task-open" href={`/tarefas/${task.id}`}>{task.title}</Link>
                   <div className="task-due">
                     {Date.parse(task.due_at) < now && <span className="task-overdue">Em atraso</span>}
                     <time dateTime={task.due_at}>{dates.format(new Date(task.due_at))}</time>
