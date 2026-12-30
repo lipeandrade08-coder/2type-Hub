@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
 import { signOut } from "../login/actions";
-import { createClient } from "../../lib/supabase/server";
+import { requireHubMembership } from "../../lib/hub/membership";
 
 export const dynamic = "force-dynamic";
 
@@ -12,18 +11,7 @@ const dateTime = new Intl.DateTimeFormat("pt-BR", {
 export default async function Dashboard({ searchParams }: {
   searchParams: Promise<{ visao?: string; erro?: string }>;
 }) {
-  const supabase = await createClient();
-  if (!supabase) redirect("/login");
-  const { data: identity } = await supabase.auth.getClaims();
-  const userId = identity?.claims.sub;
-  if (!userId) redirect("/login");
-
-  const { data: memberships, error: membershipError } = await supabase.from("hub_memberships")
-    .select("organization_id, display_name, role, hub_organizations!inner(id)").eq("user_id", userId).eq("is_active", true).limit(2);
-  if (membershipError || (memberships && memberships.length > 1)) throw new Error("Não foi possível carregar o vínculo com a equipe.");
-  if (!memberships?.length) redirect("/login?erro=equipe");
-
-  const membership = memberships[0];
+  const { supabase, userId, membership } = await requireHubMembership();
   const { visao, erro } = await searchParams;
   const owner = membership.role === "owner";
   const personal = !owner || visao === "minhas";
@@ -40,10 +28,13 @@ export default async function Dashboard({ searchParams }: {
         <form action={signOut}><button className="quiet">Sair</button></form>
       </div>
       {erro === "saida" && <p role="alert" className="notice">Não foi possível encerrar a sessão. Tente novamente.</p>}
-      {owner && <nav className="filters" aria-label="Visão de demandas">
-        <Link href="/dashboard" aria-current={!personal ? "page" : undefined}>Equipe</Link>
-        <Link href="/dashboard?visao=minhas" aria-current={personal ? "page" : undefined}>Minhas demandas</Link>
-      </nav>}
+      <nav className="filters" aria-label="Navegação do Hub">
+        {owner && <>
+          <Link href="/dashboard" aria-current={!personal ? "page" : undefined}>Equipe</Link>
+          <Link href="/dashboard?visao=minhas" aria-current={personal ? "page" : undefined}>Minhas demandas</Link>
+        </>}
+        <Link href="/perfil">Meu perfil</Link>
+      </nav>
       {error ? <p role="alert" className="notice">Não foi possível carregar as demandas.</p> :
         !tasks?.length ? <p className="task">Nenhuma demanda em aberto.</p> :
         <ul className="tasks" aria-label="Próximos prazos">

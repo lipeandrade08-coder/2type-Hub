@@ -201,3 +201,34 @@ input {
 .task time {
   color: var(--muted);
 }
+
+.profile-email {
+  margin: 0.4rem 0 1.2rem;
+  overflow-wrap: anywhere;
+}
+.profile-email strong {
+  color: var(--ink);
+}
+.profile-card {
+  margin-top: 1rem;
+  max-width: 540px;
+  padding: clamp(1rem, 4vw, 1.6rem);
+  background: var(--panel);
+  border: 1px solid var(--rule);
+  border-radius: 14px;
+}
+.contact-form {
+  display: grid;
+  gap: 0.45rem;
+  margin-top: 1rem;
+}
+.contact-form label:not(:first-child),
+.contact-form button {
+  margin-top: 0.75rem;
+}
+.contact-form p {
+  font-size: 0.9rem;
+}
+.contact-form button {
+  justify-self: start;
+}

@@ -26,6 +26,10 @@ O cadastro público está desabilitado no ambiente local. As tabelas do Hub são
 - A migração do Hub atua apenas nas tabelas `hub_*`. Mantenha os objetos e as configurações do Alva ao operar o Hub.
 - Desativar o vínculo no Hub retira o acesso ao Hub. A conta compartilhada continua sujeita às regras do Alva.
 
+## Meu perfil
+
+Cada integrante com vínculo ativo pode salvar ou remover seus endereços de recuperação e notificações em `/perfil`. Eles ficam em `hub_contact_preferences` e só são acessíveis pelo respectivo usuário. Alterar esses endereços não altera o e-mail de login. Recuperação pelo endereço alternativo e notificações por e-mail dependem de verificação de titularidade e configuração de envio.
+
 ## Verificação
 
 `npm run lint`, `npm run build` e `npm run typecheck`.
