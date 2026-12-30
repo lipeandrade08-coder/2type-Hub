@@ -1,11 +1,11 @@
-import { Bell, CalendarDays, History, LayoutGrid, MessageCircle, UserRound } from "lucide-react";
+import { Bell, CalendarDays, ChartNoAxesColumnIncreasing, History, LayoutGrid, MessageCircle, UserRound, UsersRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { WorkspaceLink } from "./workspace-link";
 import { SignoutForm } from "./signout-form";
 import { MobileNav } from "./mobile-nav";
 
 export function Workspace({ page, name, owner, unread = 0, children }: {
-  page: "dashboard" | "profile" | "notices" | "history" | "marketing" | "chat";
+  page: "dashboard" | "profile" | "notices" | "history" | "marketing" | "chat" | "team" | "reports";
   unread?: number;
   name: string;
   owner: boolean;
@@ -23,6 +23,12 @@ export function Workspace({ page, name, owner, unread = 0, children }: {
           {page === "history" ?
             <span className="workspace-link active" aria-current="page"><History size={18} aria-hidden="true" /> Histórico</span> :
             <WorkspaceLink href="/historico"><History size={18} aria-hidden="true" /> Histórico</WorkspaceLink>}
+          {page === "reports" ?
+            <span className="workspace-link active" aria-current="page"><ChartNoAxesColumnIncreasing size={18} aria-hidden="true" /> Relatórios</span> :
+            <WorkspaceLink href="/relatorios"><ChartNoAxesColumnIncreasing size={18} aria-hidden="true" /> Relatórios</WorkspaceLink>}
+          {owner && (page === "team" ?
+            <span className="workspace-link active" aria-current="page"><UsersRound size={18} aria-hidden="true" /> Equipe e setores</span> :
+            <WorkspaceLink href="/equipe"><UsersRound size={18} aria-hidden="true" /> Equipe e setores</WorkspaceLink>)}
           {page === "marketing" ?
             <span className="workspace-link active" aria-current="page"><CalendarDays size={18} aria-hidden="true" /> Marketing</span> :
             <WorkspaceLink href="/marketing"><CalendarDays size={18} aria-hidden="true" /> Marketing</WorkspaceLink>}

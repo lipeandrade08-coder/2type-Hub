@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { History } from "lucide-react";
+import { ChartNoAxesColumnIncreasing, History, UsersRound } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getFirstAccessStatus } from "../../lib/hub/first-access";
 import { requireHubMembership } from "../../lib/hub/membership";
@@ -17,7 +17,7 @@ export default async function Dashboard({ searchParams }: {
   const owner = membership.role === "owner";
 
   async function loadTasks(personal: boolean): Promise<TaskList> {
-    let query = supabase.from("hub_tasks").select("id, title, due_at")
+    let query = supabase.from("hub_tasks").select("id, title, due_at, started_at")
       .eq("organization_id", membership.organization_id).eq("state", "open")
       .order("due_at").order("id").limit(30);
     if (personal) query = query.eq("assignee_id", userId);
@@ -42,7 +42,11 @@ export default async function Dashboard({ searchParams }: {
     <Workspace page="dashboard" name={membership.display_name} owner={owner} unread={unread.count ?? 0}>
       {status === "senha-salva" && <p role="status" className="notice">Senha alterada.</p>}
       {erro === "saida" && <p role="alert" className="notice">Não foi possível encerrar a sessão. Tente novamente.</p>}
-      <div className="mobile-history"><Link href="/historico"><History size={16} aria-hidden="true" /> Histórico de tarefas</Link></div>
+      <nav className="mobile-history report-shortcuts" aria-label="Acompanhamento">
+        <Link href="/historico"><History size={16} aria-hidden="true" /> Histórico</Link>
+        <Link href="/relatorios"><ChartNoAxesColumnIncreasing size={16} aria-hidden="true" /> Relatórios</Link>
+        {owner && <Link href="/equipe"><UsersRound size={16} aria-hidden="true" /> Equipe e setores</Link>}
+      </nav>
       <DemandBoard personal={personal} team={team} now={now} />
     </Workspace>
   );

@@ -55,3 +55,9 @@ Cada integrante com vínculo ativo pode salvar ou remover seus endereços de rec
 `npm run lint`, `npm run build` e `npm run typecheck`.
 
 “2Type Hub” é o nome de trabalho. Domínio, administradores reais e política operacional seguem pendentes para confirmação com a gestão antes do uso pela equipe.
+
+## Equipe e relatórios
+
+Donos configuram setores e vinculam integrantes ativos em **Equipe e setores**. O responsável usa **Iniciar tarefa** para registrar trabalho em andamento. Os relatórios consultam semanas de segunda a domingo no horário de Brasília e podem ser exportados em CSV. Donos veem a empresa, setores e pessoas. Colaboradores veem os próprios números e, quando vinculados, os totais do seu setor.
+
+O número de pessoas em andamento conta integrantes ativos com ao menos uma tarefa aberta e iniciada. Conclusões no prazo usam a data de encerramento e o prazo da tarefa. Tarefas encerradas preservam o setor registrado no momento do encerramento. Tarefas antigas sem esse registro ficam em **Sem setor**.

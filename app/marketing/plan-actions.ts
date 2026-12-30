@@ -43,6 +43,7 @@ export async function generateMarketingMonth(client: string, month: string): Pro
   const created = (data as { outcome: string }[] | null)?.filter((row) => row.outcome === "created").length ?? 0;
   revalidatePath("/marketing");
   revalidatePath("/dashboard");
+  revalidatePath("/relatorios");
   revalidatePath("/notificacoes");
   const path = `/marketing/clientes/${client}/plano`;
   revalidatePath(path);

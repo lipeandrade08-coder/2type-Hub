@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import type { MouseEvent } from "react";
 
-type Task = { id: string; title: string; due_at: string };
+type Task = { id: string; title: string; due_at: string; started_at: string | null };
 export type TaskList = { tasks: Task[]; failed: boolean };
 const timeZone = "America/Sao_Paulo";
 const dates = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone });
@@ -66,6 +66,7 @@ export function DemandBoard({ personal, team, now }: { personal: TaskList; team:
                 <li key={task.id} className="task">
                   <Link className="task-open" href={`/tarefas/${task.id}`}>{task.title}</Link>
                   <div className="task-due">
+                    {task.started_at && <span className="task-in-progress">Em andamento</span>}
                     {Date.parse(task.due_at) < now && <span className="task-overdue">Em atraso</span>}
                     <time dateTime={task.due_at}>{dates.format(new Date(task.due_at))}</time>
                   </div>

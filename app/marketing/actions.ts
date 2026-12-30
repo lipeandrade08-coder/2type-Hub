@@ -64,6 +64,7 @@ export async function savePost(id: string, version: number | null, _previous: Fo
   });
   if (error) return { error: errorMessage(error) };
   revalidatePath("/marketing");
+  revalidatePath("/relatorios");
   revalidatePath("/dashboard");
   revalidatePath("/notificacoes");
   redirect(`/marketing/${id}?status=${version === null ? "agendado" : "atualizado"}`);
@@ -77,5 +78,6 @@ export async function publishPost(id: string, version: number): Promise<FormResu
   });
   if (error) return { error: errorMessage(error) };
   revalidatePath("/marketing");
+  revalidatePath("/relatorios");
   redirect(`/marketing/${id}?status=publicado`);
 }

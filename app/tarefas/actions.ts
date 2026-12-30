@@ -20,6 +20,7 @@ function refreshTask(taskId: string) {
   revalidatePath("/dashboard");
   revalidatePath("/notificacoes");
   revalidatePath("/historico");
+  revalidatePath("/relatorios");
   revalidatePath("/marketing");
   revalidatePath(`/marketing/${taskId}`);
   revalidatePath(`/tarefas/${taskId}`);
@@ -58,22 +59,24 @@ export async function saveTask(
 export async function transitionTask(
   taskId: string,
   version: number,
-  action: "remind" | "complete" | "cancel",
+  action: "remind" | "complete" | "cancel" | "start",
   _previous: { error: string },
   values: FormData,
 ) {
   const { supabase, membership } = await requireHubMembership();
   if (!isTaskId(taskId)) notFound();
-  if (!["remind", "complete", "cancel"].includes(action) ||
-      (membership.role !== "owner" && action !== "complete")) return { error: "Você não tem acesso a essa ação." };
+  if (!["remind", "complete", "cancel", "start"].includes(action) ||
+      (membership.role !== "owner" && action !== "complete" && action !== "start")) return { error: "Você não tem acesso a essa ação." };
   const reason = values.get("reason");
   if (action === "cancel" && (typeof reason !== "string" || !reason.trim() || reason.length > 500)) {
     return { error: "Informe um motivo de até 500 caracteres para cancelar." };
   }
-  const { error } = await supabase.rpc("hub_change_task", {
-    p_org: membership.organization_id, p_action: action, p_task: taskId, p_version: version,
-    p_reason: action === "cancel" ? reason : null,
-  });
+  const { error } = action === "start" ?
+    await supabase.rpc("hub_start_task", { p_org: membership.organization_id, p_task: taskId, p_version: version }) :
+    await supabase.rpc("hub_change_task", {
+      p_org: membership.organization_id, p_action: action, p_task: taskId, p_version: version,
+      p_reason: action === "cancel" ? reason : null,
+    });
   if (error) return { error: taskError(error) };
   refreshTask(taskId);
   redirect(`/tarefas/${taskId}?status=${action}`);

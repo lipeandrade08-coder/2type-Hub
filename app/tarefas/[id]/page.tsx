@@ -9,12 +9,13 @@ export const dynamic = "force-dynamic";
 
 const stateLabels: Record<string, string> = { open: "Em aberto", done: "Concluída", canceled: "Cancelada" };
 const success: Record<string, string> = {
+  start: "Tarefa iniciada.",
   create: "Tarefa criada. O responsável recebeu um aviso no Hub.",
   edit: "Alterações salvas.", remind: "Lembrete enviado no Hub.",
   complete: "Tarefa concluída.", cancel: "Tarefa cancelada.",
 };
 const eventNames: Record<string, string> = {
-  create: "Criou a tarefa", edit: "Editou a tarefa", remind: "Enviou um lembrete",
+  start: "Iniciou a tarefa", create: "Criou a tarefa", edit: "Editou a tarefa", remind: "Enviou um lembrete",
   complete: "Concluiu a tarefa", cancel: "Cancelou a tarefa",
 };
 
@@ -28,7 +29,7 @@ export default async function TaskDetail({ params, searchParams }: {
   if (!isTaskId(id)) notFound();
   const owner = membership.role === "owner";
   const [taskResult, roster, history, marketing] = await Promise.all([
-    supabase.from("hub_tasks").select("id,title,brief,assignee_id,due_at,state,stage,version")
+    supabase.from("hub_tasks").select("id,title,brief,assignee_id,due_at,state,stage,version,started_at")
       .eq("organization_id", membership.organization_id).eq("id", id).maybeSingle(),
     owner ? supabase.rpc("hub_active_assignees", { p_org: membership.organization_id }) : null,
     owner ? supabase.from("hub_task_events").select("id,actor_id,action,reason,created_at")
@@ -42,13 +43,14 @@ export default async function TaskDetail({ params, searchParams }: {
   const people: Assignee[] = roster?.data ?? [];
   const names = new Map(people.map((person) => [person.user_id, person.display_name]));
   const open = task.state === "open";
+  const canStart = open && task.assignee_id === userId && !task.started_at;
   const canComplete = open && task.stage === "production" && (owner || task.assignee_id === userId);
 
   return (
     <Workspace page="dashboard" name={membership.display_name} owner={owner}>
       <Link href="/dashboard" className="task-back">Voltar ao painel</Link>
       <header className="workspace-hero">
-        <div><h1>{task.title}</h1><p>{stateLabels[task.state]} · Prazo {taskDate.format(new Date(task.due_at))}
+        <div><h1>{task.title}</h1><p>{open && task.started_at ? "Em andamento" : stateLabels[task.state]} · Prazo {taskDate.format(new Date(task.due_at))}
           {owner && names.has(task.assignee_id) ? ` · ${names.get(task.assignee_id)}` : ""}</p></div>
       </header>
       {marketing.data && <p className="notice">
@@ -62,7 +64,8 @@ export default async function TaskDetail({ params, searchParams }: {
             <TaskForm key={task.version} id={id} version={task.version} assignees={people}
               initial={{ title: task.title, brief: task.brief, assignee: task.assignee_id, due: toTaskDateInput(task.due_at) }} /> :
           <div><h2>Descrição</h2><p className="task-brief">{task.brief || "Sem descrição."}</p></div>}
-        {(canComplete || (owner && open)) && <div className="task-operations">
+        {(canStart || canComplete || (owner && open)) && <div className="task-operations">
+          {canStart && <TaskAction id={id} version={task.version} kind="start" label="Iniciar tarefa" />}
           {canComplete && <TaskAction id={id} version={task.version} kind="complete" label="Marcar como concluída" className="quiet" />}
           {owner && open && <TaskAction id={id} version={task.version} kind="remind" label="Avisar responsável" className="quiet" />}
           {owner && open && <details className="task-cancel"><summary>Cancelar tarefa</summary>

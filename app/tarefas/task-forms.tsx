@@ -41,7 +41,7 @@ export function TaskForm({ id, version, initial, assignees }: {
 }
 
 export function TaskAction({ id, version, kind, label, className }: {
-  id: string; version: number; kind: "remind" | "complete" | "cancel"; label: string; className?: string;
+  id: string; version: number; kind: "remind" | "complete" | "cancel" | "start"; label: string; className?: string;
 }) {
   const [result, action] = useActionState(transitionTask.bind(null, id, version, kind), { error: "" });
   return (
