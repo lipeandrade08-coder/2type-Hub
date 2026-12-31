@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense, type ComponentProps } from "react";
-import { ChartNoAxesColumnIncreasing, History, UsersRound } from "lucide-react";
+import { CalendarCheck, ChartNoAxesColumnIncreasing, History, UsersRound } from "lucide-react";
 import { redirect } from "next/navigation";
 import { getFirstAccessStatus } from "../../lib/hub/first-access";
 import { requireHubIdentity, requireHubMembership } from "../../lib/hub/membership";
@@ -53,6 +53,7 @@ export default async function Dashboard({ searchParams }: {
       {status === "senha-salva" && <p role="status" className="notice">Senha alterada.</p>}
       {erro === "saida" && <p role="alert" className="notice">Não foi possível encerrar a sessão. Tente novamente.</p>}
       <nav className="mobile-history report-shortcuts" aria-label="Acompanhamento">
+        <Link href="/hoje"><CalendarCheck size={16} aria-hidden="true" /> Hoje</Link>
         <Link href="/historico"><History size={16} aria-hidden="true" /> Histórico</Link>
         <Link href="/relatorios"><ChartNoAxesColumnIncreasing size={16} aria-hidden="true" /> Relatórios</Link>
         {owner && <Link href="/equipe"><UsersRound size={16} aria-hidden="true" /> Equipe e setores</Link>}

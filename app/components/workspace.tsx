@@ -1,11 +1,11 @@
-import { Bell, CalendarDays, ChartNoAxesColumnIncreasing, History, LayoutGrid, MessageCircle, UserRound, UsersRound } from "lucide-react";
+import { Bell, CalendarDays, CalendarCheck, ChartNoAxesColumnIncreasing, History, LayoutGrid, MessageCircle, UserRound, UsersRound } from "lucide-react";
 import { Suspense, type ReactNode } from "react";
 import { WorkspaceLink } from "./workspace-link";
 import { SignoutForm } from "./signout-form";
 import { MobileNav } from "./mobile-nav";
 
 export function Workspace({ page, name, owner, unread, children }: {
-  page: "dashboard" | "profile" | "notices" | "history" | "marketing" | "chat" | "team" | "reports";
+  page: "dashboard" | "profile" | "notices" | "history" | "marketing" | "chat" | "team" | "reports" | "today" | "bottlenecks";
   unread?: Promise<number>;
   name: string;
   owner: boolean;
@@ -17,6 +17,9 @@ export function Workspace({ page, name, owner, unread, children }: {
     <div className="workspace">
       <aside className="workspace-sidebar">
         <nav className="workspace-nav" aria-label="Navegação do Hub">
+          {page === "today" ?
+            <span className="workspace-link active" aria-current="page"><CalendarCheck size={18} aria-hidden="true" /> Hoje</span> :
+            <WorkspaceLink href="/hoje"><CalendarCheck size={18} aria-hidden="true" /> Hoje</WorkspaceLink>}
           {page === "dashboard" ?
             <span className="workspace-link active" aria-current="page"><LayoutGrid size={18} aria-hidden="true" /> Painel</span> :
             <WorkspaceLink href="/dashboard"><LayoutGrid size={18} aria-hidden="true" /> Painel</WorkspaceLink>}
@@ -26,6 +29,9 @@ export function Workspace({ page, name, owner, unread, children }: {
           {page === "reports" ?
             <span className="workspace-link active" aria-current="page"><ChartNoAxesColumnIncreasing size={18} aria-hidden="true" /> Relatórios</span> :
             <WorkspaceLink href="/relatorios"><ChartNoAxesColumnIncreasing size={18} aria-hidden="true" /> Relatórios</WorkspaceLink>}
+          {owner && (page === "bottlenecks" ?
+            <span className="workspace-link active" aria-current="page"><ChartNoAxesColumnIncreasing size={18} aria-hidden="true" /> Gargalos</span> :
+            <WorkspaceLink href="/gargalos"><ChartNoAxesColumnIncreasing size={18} aria-hidden="true" /> Gargalos</WorkspaceLink>)}
           {owner && (page === "team" ?
             <span className="workspace-link active" aria-current="page"><UsersRound size={18} aria-hidden="true" /> Equipe e setores</span> :
             <WorkspaceLink href="/equipe"><UsersRound size={18} aria-hidden="true" /> Equipe e setores</WorkspaceLink>)}

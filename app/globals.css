@@ -517,3 +517,15 @@ input:disabled { opacity: 0.6; }
 .dashboard-loading { min-height: 12rem; color: var(--muted); }
 .mobile-nav-item:active { background: #39204f; }
 .mobile-nav-item .link-spinner { position: absolute; top: 4px; right: 4px; margin: 0; width: 11px; height: 11px; }
+
+.workflow-panel { margin-block: 0 1rem; }
+.workflow-panel > p, .workflow-panel > .task-form, .workflow-panel > a, .workflow-panel > nav { margin-top: 0.65rem; }
+.workflow-panel summary, .today-actions summary { cursor: pointer; color: var(--purple); font-weight: 700; }
+.workflow-form { min-width: 0; margin-top: 0.55rem; }
+.workflow-versions { padding-inline-start: 1.25rem; overflow-wrap: anywhere; }
+.workflow-versions li { margin-block: 0.45rem; }
+.today-card { width: 100%; min-width: 0; }
+.today-card h3 { font-size: 1rem; margin: 0; }
+.today-actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.55rem 1rem; margin-top: 0.55rem; }
+.today-actions details { min-width: 0; max-width: 100%; }
+.today-actions details[open] { flex-basis: 100%; }

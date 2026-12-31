@@ -24,4 +24,4 @@ export async function proxy(request: NextRequest) {
   return response;
 }
 
-export const config = { matcher: ["/login", "/dashboard", "/perfil", "/primeiro-acesso", "/tarefas/:path*", "/notificacoes", "/historico", "/marketing/:path*", "/conversas/:path*", "/api/push", "/equipe", "/relatorios", "/api/relatorios"] };
+export const config = { matcher: ["/login", "/dashboard", "/hoje", "/gargalos", "/perfil", "/primeiro-acesso", "/tarefas/:path*", "/notificacoes", "/historico", "/marketing/:path*", "/conversas/:path*", "/api/push", "/equipe", "/relatorios", "/api/relatorios"] };

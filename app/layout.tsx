@@ -22,7 +22,7 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
     <html lang="pt-BR" className={`${inter.variable} ${syne.variable}`}>
       <body>
         <header className="top">
-          <Link href="/dashboard" className="brand" prefetch={false}>
+          <Link href="/hoje" className="brand" prefetch={false}>
             <Image src="/brand/hub-logo-96.webp" alt="" width={44} height={44} className="brand-logo" unoptimized preload />
             <span>2<span className="brand-highlight">Type</span> <small>Hub</small></span>
           </Link>

@@ -64,3 +64,8 @@ O número de pessoas em andamento conta integrantes ativos com ao menos uma tare
 
 
 **Captações e agendamentos em lote.** Em Marketing, a gestão pode agendar uma captação para um cliente e avisar o responsável automaticamente. A captação aparece na agenda do Hub e pode ser baixada como evento de calendário (ICS), sem sincronização posterior de alterações. Em Agendar conteúdo, o modo **Dias da semana** mostra as ocorrências do mês e aceita um horário de publicação para cada dia escolhido.
+
+
+## Hoje e revisão de conteúdo
+
+**Hoje** reúne as ações por responsável e as captações do dia no fuso de Brasília. Em Marketing, abra uma publicação em aberto e escolha **Ativar revisão nesta publicação**. Defina um revisor diferente de quem produz, o responsável pela publicação e o prazo de revisão entre o de produção e o de publicação. O produtor envia um link do Drive ou do Google Docs, o revisor aprova a versão ou devolve com comentários, e a pessoa designada registra o link após publicar. **Gargalos** mostra bloqueios, prazos, carga por pessoa e revisão por semana. Para o piloto, ative o fluxo nas publicações de um único cliente; os demais agendamentos seguem o processo atual.

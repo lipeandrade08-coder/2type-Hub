@@ -11,7 +11,7 @@ import { markAllNoticesRead, markNoticeRead } from "./actions";
 export const dynamic = "force-dynamic";
 type Notice = { id: string; kind: string; task_id: string; task_title: string; created_at: string; read_at: string | null; task: TaskCardDetails | null };
 const pageSize = 20;
-const labels: Record<string, string> = { assigned: "Nova atribuição", updated: "Tarefa atualizada", reminder: "Lembrete", canceled: "Tarefa cancelada", due_soon: "Prazo próximo", overdue: "Prazo vencido" };
+const labels: Record<string, string> = { assigned: "Nova atribuição", updated: "Tarefa atualizada", reminder: "Lembrete", canceled: "Tarefa cancelada", due_soon: "Prazo próximo", overdue: "Prazo vencido", review_requested: "Versão para revisar", changes_requested: "Ajustes solicitados", publication_ready: "Versão aprovada para publicar" };
 
 export default async function Notices({ searchParams }: { searchParams: Promise<{ erro?: string; pagina?: string }> }) {
   const [{ supabase, membership, userId }, { erro, pagina }] = await Promise.all([requireHubMembership(), searchParams]);

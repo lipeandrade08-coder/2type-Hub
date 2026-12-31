@@ -14,7 +14,7 @@ export async function signIn(formData: FormData) {
   if (!supabase) redirect("/login?erro=configuracao");
   const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
   if (error) redirect("/login?erro=acesso");
-  redirect("/dashboard");
+  redirect("/hoje");
 }
 
 export async function signOut() {

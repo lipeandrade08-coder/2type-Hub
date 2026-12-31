@@ -3,7 +3,7 @@
   "name": "2Type Hub",
   "short_name": "2Type Hub",
   "lang": "pt-BR",
-  "start_url": "/dashboard",
+  "start_url": "/hoje",
   "scope": "/",
   "display": "standalone",
   "theme_color": "#0d0010",

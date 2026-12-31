@@ -12,6 +12,9 @@ function taskError(error: { code: string; message: string }) {
   if (error.message === "hub_recent_reminder") return "Um lembrete já foi enviado no último minuto.";
   if (error.message === "hub_invalid_sector") return "Escolha um setor vinculado ao responsável.";
   if (error.message === "hub_invalid_links") return "Confira os links da tarefa.";
+  if (error.message === "hub_review_required") return "Envie a versão para revisão antes de concluir a produção.";
+  if (error.message === "hub_review_setup") return "Ajuste o prazo de revisão ou escolha um responsável diferente do revisor.";
+  if (error.message === "hub_review_phase") return "A etapa atual não permite essa alteração.";
   if (error.message === "hub_assignee") return "Escolha um responsável ativo da equipe.";
   if (error.message === "hub_production_after_publish") return "O prazo de produção precisa ser anterior ou igual à publicação agendada.";
   if (error.message === "hub_edit_reason") return "Informe o motivo para mudar o responsável ou o prazo.";
@@ -21,6 +24,8 @@ function taskError(error: { code: string; message: string }) {
 
 function refreshTask(taskId: string) {
   revalidatePath("/dashboard");
+  revalidatePath("/hoje");
+  revalidatePath("/gargalos");
   revalidatePath("/notificacoes");
   revalidatePath("/historico");
   revalidatePath("/relatorios");

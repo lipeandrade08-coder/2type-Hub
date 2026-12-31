@@ -10,6 +10,8 @@ type FormResult = { error: string };
 function errorMessage(error: { code: string; message: string }) {
   if (error.code === "40001") return "A publicação mudou. Atualize a página antes de continuar.";
   if (error.message === "hub_production_after_publish") return "O prazo de produção precisa ser igual ou anterior à publicação.";
+  if (error.message === "hub_review_required") return "Abra o fluxo de revisão para registrar a publicação com a pessoa designada.";
+  if (error.message === "hub_review_setup") return "O horário de publicação precisa ser igual ou posterior ao prazo de revisão.";
   if (error.message === "hub_production_open") return "Conclua a tarefa de produção antes de registrar a publicação.";
   if (error.message === "hub_client") return "Selecione um cliente da sua equipe.";
   if (error.message === "hub_assignee") return "Selecione um responsável ativo.";

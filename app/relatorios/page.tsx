@@ -65,7 +65,7 @@ export default async function Reports({ searchParams }: { searchParams: Promise<
   return <Workspace page="reports" name={membership.display_name} owner={owner}>
     <header className="workspace-hero">
       <div><h1>Relatórios semanais</h1><p>Acompanhe entregas, prazos e o trabalho em andamento.</p></div>
-      {owner && <Link className="primary-link" href="/equipe"><UsersRound size={19} aria-hidden="true" /> Equipe e setores</Link>}
+      {owner && <div className="demand-switch"><Link href="/gargalos">Gargalos</Link><Link href="/equipe"><UsersRound size={19} aria-hidden="true" /> Equipe e setores</Link></div>}
     </header>
     <section className="demand-panel task-content report-period" aria-label="Período do relatório">
       <div>

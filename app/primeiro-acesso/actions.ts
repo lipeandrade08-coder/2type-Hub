@@ -7,7 +7,7 @@ import { markFirstAccessSeen } from "../../lib/hub/first-access";
 export async function continueToDashboard() {
   const { supabase, userId } = await requireHubMembership();
   if (!await markFirstAccessSeen(supabase, userId)) redirect("/primeiro-acesso?erro=preferencia");
-  redirect("/dashboard");
+  redirect("/hoje");
 }
 
 export async function changePassword(formData: FormData) {
@@ -41,5 +41,5 @@ export async function changePassword(formData: FormData) {
   }
 
   if (!await markFirstAccessSeen(supabase, userId)) redirect("/primeiro-acesso?status=senha-salva");
-  redirect("/dashboard?status=senha-salva");
+  redirect("/hoje?status=senha-salva");
 }

@@ -3,7 +3,7 @@ import { WorkspaceLink } from "./workspace-link";
 import { Bell, CalendarDays, LayoutGrid, MessageCircle, UserRound } from "lucide-react";
 
 const destinations = [
-  { page: "dashboard", url: "/dashboard", label: "Início", Icon: LayoutGrid },
+  { page: "today", url: "/hoje", label: "Hoje", Icon: LayoutGrid },
   { page: "marketing", url: "/marketing", label: "Marketing", Icon: CalendarDays },
   { page: "chat", url: "/conversas", label: "Conversas", Icon: MessageCircle },
   { page: "notices", url: "/notificacoes", label: "Avisos", Icon: Bell },
