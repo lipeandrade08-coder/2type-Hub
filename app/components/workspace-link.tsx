@@ -8,13 +8,14 @@ function Pending() {
   return pending ? <span className="link-spinner" aria-label="Carregando" role="status" /> : null;
 }
 
-export function WorkspaceLink({ href, children, prefetch }: {
+export function WorkspaceLink({ href, children, className = "workspace-link", active }: {
   href: string;
   children: ReactNode;
-  prefetch?: boolean;
+  className?: string;
+  active?: boolean;
 }) {
   return (
-    <Link href={href} className="workspace-link" prefetch={prefetch}>
+    <Link href={href} className={className} aria-current={active ? "page" : undefined} prefetch={false}>
       {children}
       <Pending />
     </Link>

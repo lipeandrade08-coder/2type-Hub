@@ -17,7 +17,7 @@ export function DepartmentForm({ department }: { department?: Department }) {
   </form>;
 }
 
-export function MemberSectorForm({ person, departments }: { person: DirectoryMember; departments: Department[] }) {
+export function MemberSectorForm({ person, departments }: { person: Pick<DirectoryMember, "user_id" | "display_name" | "sectors">; departments: Pick<Department, "id" | "name">[] }) {
   const [state, action] = useActionState(assignDepartments.bind(null, person.user_id), { error: "" });
   const original = person.sectors.map(({ id }) => id);
   const [selected, setSelected] = useState(original);

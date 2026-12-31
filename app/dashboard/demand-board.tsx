@@ -7,12 +7,13 @@ import type { MouseEvent } from "react";
 
 import type { TaskCardDetails } from "../../lib/hub/task-card";
 import { DemandCard } from "../components/demand-card";
-export type TaskList = { tasks: TaskCardDetails[]; failed: boolean };
+export type TaskSummary = Pick<TaskCardDetails, "id" | "title" | "due_at" | "started_at">;
+export type TaskList<T> = { tasks: T[]; failed: boolean };
 const timeZone = "America/Sao_Paulo";
 const dates = new Intl.DateTimeFormat("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone });
 const dayKey = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", timeZone });
 
-export function DemandBoard({ personal, team, now }: { personal: TaskList; team: TaskList | null; now: number }) {
+export function DemandBoard({ personal, team, now }: { personal: TaskList<TaskCardDetails>; team: TaskList<TaskSummary> | null; now: number }) {
   const params = useSearchParams();
   const isPersonal = !team || params.get("visao") === "minhas";
   const list = isPersonal ? personal : team;
@@ -63,7 +64,7 @@ export function DemandBoard({ personal, team, now }: { personal: TaskList; team:
             <p>{isPersonal ? "As demandas atribuídas a você aparecem aqui." : "As demandas da equipe aparecem aqui conforme forem atribuídas."}</p>
           </div> :
             <ul className={isPersonal ? "demand-cards" : "tasks"} aria-label="Próximos prazos">
-              {list.tasks.map((task) => isPersonal ? <li key={task.id}><DemandCard task={task} now={now} /></li> : (
+              {isPersonal ? personal.tasks.map((task) => <li key={task.id}><DemandCard task={task} now={now} /></li>) : team.tasks.map((task) => (
                 <li key={task.id} className="task">
                   <Link className="task-open" href={`/tarefas/${task.id}`}>{task.title}</Link>
                   <div className="task-due">

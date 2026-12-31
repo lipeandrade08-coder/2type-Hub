@@ -1,12 +1,12 @@
 import { Bell, CalendarDays, ChartNoAxesColumnIncreasing, History, LayoutGrid, MessageCircle, UserRound, UsersRound } from "lucide-react";
-import type { ReactNode } from "react";
+import { Suspense, type ReactNode } from "react";
 import { WorkspaceLink } from "./workspace-link";
 import { SignoutForm } from "./signout-form";
 import { MobileNav } from "./mobile-nav";
 
-export function Workspace({ page, name, owner, unread = 0, children }: {
+export function Workspace({ page, name, owner, unread, children }: {
   page: "dashboard" | "profile" | "notices" | "history" | "marketing" | "chat" | "team" | "reports";
-  unread?: number;
+  unread?: Promise<number>;
   name: string;
   owner: boolean;
   children: ReactNode;
@@ -19,7 +19,7 @@ export function Workspace({ page, name, owner, unread = 0, children }: {
         <nav className="workspace-nav" aria-label="Navegação do Hub">
           {page === "dashboard" ?
             <span className="workspace-link active" aria-current="page"><LayoutGrid size={18} aria-hidden="true" /> Painel</span> :
-            <WorkspaceLink href="/dashboard" prefetch><LayoutGrid size={18} aria-hidden="true" /> Painel</WorkspaceLink>}
+            <WorkspaceLink href="/dashboard"><LayoutGrid size={18} aria-hidden="true" /> Painel</WorkspaceLink>}
           {page === "history" ?
             <span className="workspace-link active" aria-current="page"><History size={18} aria-hidden="true" /> Histórico</span> :
             <WorkspaceLink href="/historico"><History size={18} aria-hidden="true" /> Histórico</WorkspaceLink>}
@@ -38,11 +38,11 @@ export function Workspace({ page, name, owner, unread = 0, children }: {
           {page === "notices" ?
             <span className="workspace-link active" aria-current="page"><Bell size={18} aria-hidden="true" /> Notificações</span> :
             <WorkspaceLink href="/notificacoes"><Bell size={18} aria-hidden="true" /> Notificações
-              {unread > 0 && <span className="unread-badge" aria-label={`${unread} não lidas`}>{unread}</span>}
+              {unread && <Suspense fallback={null}><UnreadBadge unread={unread} /></Suspense>}
             </WorkspaceLink>}
           {page === "profile" ?
             <span className="workspace-link active" aria-current="page"><UserRound size={18} aria-hidden="true" /> Meu perfil</span> :
-            <WorkspaceLink href="/perfil" prefetch><UserRound size={18} aria-hidden="true" /> Meu perfil</WorkspaceLink>}
+            <WorkspaceLink href="/perfil"><UserRound size={18} aria-hidden="true" /> Meu perfil</WorkspaceLink>}
         </nav>
         <div className="workspace-account" title={name}>
           <span className="account-avatar" aria-hidden="true">{initial}</span>
@@ -51,7 +51,15 @@ export function Workspace({ page, name, owner, unread = 0, children }: {
         </div>
       </aside>
       <div className="workspace-content">{children}</div>
-      <MobileNav page={page} unread={unread} />
+      <MobileNav page={page} badge={unread && <Suspense fallback={null}><UnreadBadge unread={unread} mobile /></Suspense>} />
     </div>
   );
+}
+
+
+async function UnreadBadge({ unread, mobile = false }: { unread: Promise<number>; mobile?: boolean }) {
+  const count = await unread;
+  if (!count) return null;
+  return mobile ? <span className="mobile-unread" aria-label={`${count} avisos não lidos`} /> :
+    <span className="unread-badge" aria-label={`${count} não lidas`}>{count}</span>;
 }

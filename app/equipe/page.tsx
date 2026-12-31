@@ -17,6 +17,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
   const directory = (people.data ?? []) as DirectoryMember[];
   const active = directory.filter((person) => person.is_active);
   const sectors = departments.data ?? [];
+  const sectorOptions = sectors.map(({ id, name }) => ({ id, name }));
   return <Workspace page="team" name={membership.display_name} owner>
     <header className="workspace-hero">
       <div><h1>Equipe e setores</h1><p>Organize a equipe e acompanhe a distribuição por setor.</p></div>
@@ -50,7 +51,7 @@ export default async function Team({ searchParams }: { searchParams: Promise<{ s
             <div><strong>{person.display_name}</strong><p>
             {person.role === "owner" ? "Gestão" : "Colaboração"} · {person.is_active ? "Ativo" : "Inativo"} · {(person.sectors.map((sector) => sector.name).join(", ") || "Sem setor")}
           </p></div></div>
-          {person.is_active && !departments.error && sectors.length > 0 && <MemberSectorForm key={`${person.user_id}:${person.sectors.map(({ id }) => id).join(",")}`} person={person} departments={sectors} />}
+          {person.is_active && !departments.error && sectors.length > 0 && <MemberSectorForm key={`${person.user_id}:${person.sectors.map(({ id }) => id).join(",")}`} person={{ user_id: person.user_id, display_name: person.display_name, sectors: person.sectors }} departments={sectorOptions} />}
         </li>)}</ul>}
     </section>
   </Workspace>;

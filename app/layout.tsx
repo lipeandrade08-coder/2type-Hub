@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: "Painel interno de demandas da 2Type",
   robots: { index: false, follow: false },
   manifest: "/manifest.webmanifest",
-  icons: { icon: "/brand/2type-icon.jpg", apple: "/brand/hub-192.png" },
+  icons: { icon: "/brand/hub-192.png", apple: "/brand/hub-192.png" },
 };
 
 export default function Layout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -23,7 +23,7 @@ export default function Layout({ children }: Readonly<{ children: React.ReactNod
       <body>
         <header className="top">
           <Link href="/dashboard" className="brand" prefetch={false}>
-            <Image src="/brand/2type-logo.jpeg" alt="" width={44} height={44} className="brand-logo" preload />
+            <Image src="/brand/hub-logo-96.webp" alt="" width={44} height={44} className="brand-logo" unoptimized preload />
             <span>2<span className="brand-highlight">Type</span> <small>Hub</small></span>
           </Link>
         </header>

@@ -1,4 +1,5 @@
-import Link from "next/link";
+import type { ReactNode } from "react";
+import { WorkspaceLink } from "./workspace-link";
 import { Bell, CalendarDays, LayoutGrid, MessageCircle, UserRound } from "lucide-react";
 
 const destinations = [
@@ -9,15 +10,15 @@ const destinations = [
   { page: "profile", url: "/perfil", label: "Perfil", Icon: UserRound },
 ] as const;
 
-export function MobileNav({ page, unread }: { page: string; unread: number }) {
+export function MobileNav({ page, badge }: { page: string; badge: ReactNode }) {
   return <nav className="mobile-nav" aria-label="Navegação principal">
     {destinations.map(({ page: key, url, label, Icon }) => (
-      <Link className="mobile-nav-item" key={key} href={url} aria-current={page === key ? "page" : undefined}>
+      <WorkspaceLink className="mobile-nav-item" key={key} href={url} active={page === key}>
         <span className="mobile-icon"><Icon size={20} aria-hidden="true" />
-          {key === "notices" && unread > 0 && <span className="mobile-unread" aria-label={`${unread} avisos não lidos`} />}
+          {key === "notices" && badge}
         </span>
         <span>{label}</span>
-      </Link>
+      </WorkspaceLink>
     ))}
   </nav>;
 }

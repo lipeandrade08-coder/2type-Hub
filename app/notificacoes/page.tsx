@@ -10,14 +10,18 @@ import { markAllNoticesRead, markNoticeRead } from "./actions";
 
 export const dynamic = "force-dynamic";
 type Notice = { id: string; kind: string; task_id: string; task_title: string; created_at: string; read_at: string | null; task: TaskCardDetails | null };
+const pageSize = 20;
 const labels: Record<string, string> = { assigned: "Nova atribuição", updated: "Tarefa atualizada", reminder: "Lembrete", canceled: "Tarefa cancelada", due_soon: "Prazo próximo", overdue: "Prazo vencido" };
 
-export default async function Notices({ searchParams }: { searchParams: Promise<{ erro?: string }> }) {
-  const [{ supabase, membership, userId }, { erro }] = await Promise.all([requireHubMembership(), searchParams]);
+export default async function Notices({ searchParams }: { searchParams: Promise<{ erro?: string; pagina?: string }> }) {
+  const [{ supabase, membership, userId }, { erro, pagina }] = await Promise.all([requireHubMembership(), searchParams]);
+  const page = pagina && /^\d{1,6}$/.test(pagina) ? Math.max(1, Number(pagina)) : 1;
+  const start = (page - 1) * pageSize;
   const { data, error } = await supabase.from("hub_notifications")
     .select(`id,kind,task_id,task_title,created_at,read_at,task:hub_tasks!hub_notifications_task_id_fkey(${taskCardSelect})`).eq("organization_id", membership.organization_id)
-    .eq("recipient_id", userId).order("created_at", { ascending: false }).order("id").limit(60).returns<Notice[]>();
-  const unread = data?.some((notice) => !notice.read_at);
+    .eq("recipient_id", userId).order("created_at", { ascending: false }).order("id").range(start, start + pageSize).returns<Notice[]>();
+  const notices = data?.slice(0, pageSize) ?? [];
+  const unread = notices.some((notice) => !notice.read_at);
 
   return (
     <Workspace page="notices" name={membership.display_name} owner={membership.role === "owner"}>
@@ -27,14 +31,14 @@ export default async function Notices({ searchParams }: { searchParams: Promise<
       <section className="demand-panel" aria-labelledby="received-title">
         <div className="demand-panel-header">
           <h2 id="received-title">Avisos recebidos</h2>
-          {unread && <form action={markAllNoticesRead}>
+          {unread && <form action={markAllNoticesRead.bind(null, page)}>
             <SubmitButton className="quiet" pendingLabel="Marcando…">Marcar todos como lidos</SubmitButton>
           </form>}
         </div>
         {error ? <p className="task" role="alert">Não foi possível carregar os avisos.</p> :
-          !data?.length ? <div className="demand-empty"><div className="empty-icon"><Bell aria-hidden="true" /></div><p>Você ainda não tem avisos.</p></div> :
+          !notices.length ? <div className="demand-empty"><div className="empty-icon"><Bell aria-hidden="true" /></div><p>Você ainda não tem avisos.</p></div> :
           <ul className="tasks">
-            {data.map((notice) => (
+            {notices.map((notice) => (
               <li className={notice.kind === "assigned" && notice.task ? "notice-with-card" : "task"} key={notice.id}>
                 <div>
                   <p>{labels[notice.kind]}{!notice.read_at && " · Não lida"}</p>
@@ -44,7 +48,7 @@ export default async function Notices({ searchParams }: { searchParams: Promise<
                 </div>
                 <div className="task-due">
                   <time dateTime={notice.created_at}>{taskDate.format(new Date(notice.created_at))}</time>
-                  {!notice.read_at && <form action={markNoticeRead.bind(null, notice.id)}>
+                  {!notice.read_at && <form action={markNoticeRead.bind(null, notice.id, page)}>
                     <SubmitButton className="quiet" pendingLabel="Marcando…">Marcar como lida</SubmitButton>
                   </form>}
                 </div>
@@ -52,6 +56,10 @@ export default async function Notices({ searchParams }: { searchParams: Promise<
             ))}
           </ul>}
       </section>
+      {(page > 1 || (data?.length ?? 0) > pageSize) && <nav className="demand-switch list-pagination" aria-label="Páginas de notificações">
+        {page > 1 && <Link href={page === 2 ? "/notificacoes" : `/notificacoes?pagina=${page - 1}`}>Mais recentes</Link>}
+        {(data?.length ?? 0) > pageSize && <Link href={`/notificacoes?pagina=${page + 1}`}>Avisos anteriores</Link>}
+      </nav>}
     </Workspace>
   );
 }
